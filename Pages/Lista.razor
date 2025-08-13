@@ -1,0 +1,43 @@
+﻿@page "/lista"
+@using BlazorServer.Models
+@inject BlazorServer.Data.UsuarioService UsuarioService
+
+<h3>Lista de Usuarios</h3>
+
+@if (usuarios == null)
+{
+    <p><em>Cargando...</em></p>
+}
+else if (usuarios.Count == 0)
+{
+    <p>No hay usuarios registrados.</p>
+}
+else
+{
+    <table class="table table-striped">
+        <thead>
+            <tr>
+                <th>Usuario</th>
+                <th>Contraseña</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var u in usuarios)
+            {
+                <tr>
+                    <td>@u.Correo_Usuario</td>
+                    <td>@u.Pass_Usuario</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+
+@code {
+    private List<Usuario> usuarios;
+
+    protected override async Task OnInitializedAsync()
+    {
+        usuarios = await UsuarioService.ObtenerUsuarios();
+    }
+}

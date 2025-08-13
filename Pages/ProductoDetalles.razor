@@ -1,0 +1,307 @@
+@page "/productos/detalles/{Id:int}"
+@using TIENDA.Models
+@using TIENDA.Services
+@inject IProductoService ProductoService
+@inject NavigationManager NavigationManager
+@inject IJSRuntime JSRuntime
+
+<PageTitle>Detalles del Producto</PageTitle>
+
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-12">
+            <div class="card shadow">
+                <div class="card-header bg-info text-white">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <h3 class="mb-0">Detalles del Producto</h3>
+                        <div>
+                            <button class="btn btn-warning btn-sm" @onclick="EditarProducto">
+                                <i class="fas fa-edit"></i> Editar
+                            </button>
+                            <button class="btn btn-secondary btn-sm" @onclick="Volver">
+                                <i class="fas fa-arrow-left"></i> Volver
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                <div class="card-body">
+                    @if (producto != null)
+                    {
+                        <div class="row">
+                            <!-- Columna izquierda: Imagen -->
+                            <div class="col-md-4">
+                                <div class="text-center mb-4">
+                                    @if (!string.IsNullOrEmpty(producto.ImagenBase64))
+                                    {
+                                        <img src="@producto.ImagenBase64" class="img-fluid rounded" style="max-width: 300px; max-height: 300px;" alt="Imagen del producto" />
+                                    }
+                                    else
+                                    {
+                                        <img src="https://carrefourar.vtexassets.com/arquivos/ids/537494/7791720033074_01.jpg" class="img-fluid rounded" style="max-width: 300px; max-height: 300px;" alt="Imagen por defecto" />
+                                    }
+                                </div>
+                            </div>
+
+                            <!-- Columna derecha: Información del producto -->
+                            <div class="col-md-8">
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <h5 class="text-primary">Información General</h5>
+                                        <table class="table table-borderless">
+                                            <tr>
+                                                <td><strong>ID:</strong></td>
+                                                <td>@producto.Id</td>
+                                            </tr>
+                                            <tr>
+                                                <td><strong>Descripción Larga:</strong></td>
+                                                <td>@producto.DescripcionLarga</td>
+                                            </tr>
+                                            <tr>
+                                                <td><strong>Descripción Corta:</strong></td>
+                                                <td>@producto.DescripcionCorta</td>
+                                            </tr>
+                                            <tr>
+                                                <td><strong>Código Fábrica:</strong></td>
+                                                <td>@(string.IsNullOrEmpty(producto.CodigoFabrica) ? "-" : producto.CodigoFabrica)</td>
+                                            </tr>
+                                            <tr>
+                                                <td><strong>Observaciones:</strong></td>
+                                                <td>@(string.IsNullOrEmpty(producto.Observaciones) ? "-" : producto.Observaciones)</td>
+                                            </tr>
+                                        </table>
+                                    </div>
+
+                                    <div class="col-md-6">
+                                        <h5 class="text-primary">Información Comercial</h5>
+                                        <table class="table table-borderless">
+                                            <tr>
+                                                <td><strong>Precio de Compra:</strong></td>
+                                                <td>@producto.PrecioCompra.ToString("C")</td>
+                                            </tr>
+                                            <tr>
+                                                <td><strong>Porcentaje de Costos:</strong></td>
+                                                <td>@producto.PorcentajeCostos%</td>
+                                            </tr>
+                                            <tr>
+                                                <td><strong>Costo Real:</strong></td>
+                                                <td>@producto.CostoReal.ToString("C")</td>
+                                            </tr>
+                                            <tr>
+                                                <td><strong>Impuestos:</strong></td>
+                                                <td>@producto.Impuestos%</td>
+                                            </tr>
+                                            <tr>
+                                                <td><strong>Días de Vencimiento:</strong></td>
+                                                <td>@producto.DiasVencimiento días</td>
+                                            </tr>
+                                        </table>
+                                    </div>
+                                </div>
+
+                                <div class="row mt-4">
+                                    <div class="col-md-6">
+                                        <h5 class="text-primary">Clasificaciones</h5>
+                                        <table class="table table-borderless">
+                                            <tr>
+                                                <td><strong>Clasificación:</strong></td>
+                                                <td>@(producto.Clasificacion?.Nombre ?? "-")</td>
+                                            </tr>
+                                            <tr>
+                                                <td><strong>Marca:</strong></td>
+                                                <td>@(producto.Marca?.Descripcion ?? "-")</td>
+                                            </tr>
+                                            <tr>
+                                                <td><strong>Rubro/Familia:</strong></td>
+                                                <td>@(producto.RubroFamilia?.Nombre ?? "-")</td>
+                                            </tr>
+                                            <tr>
+                                                <td><strong>Tipo:</strong></td>
+                                                <td>@(producto.Tipo?.Nombre ?? "-")</td>
+                                            </tr>
+                                        </table>
+                                    </div>
+
+                                    <div class="col-md-6">
+                                        <h5 class="text-primary">Presentaciones</h5>
+                                        <table class="table table-borderless">
+                                            <tr>
+                                                <td><strong>Presentación de Compra:</strong></td>
+                                                <td>@(producto.PresentacionCompra?.Nombre ?? "-")</td>
+                                            </tr>
+                                            <tr>
+                                                <td><strong>Presentación de Venta:</strong></td>
+                                                <td>@(producto.PresentacionVenta?.Nombre ?? "-")</td>
+                                            </tr>
+                                        </table>
+
+                                        <h5 class="text-primary mt-3">Estado</h5>
+                                        <table class="table table-borderless">
+                                            <tr>
+                                                <td><strong>Controla Stock:</strong></td>
+                                                <td>
+                                                    @if (producto.ControlaStock)
+                                                    {
+                                                        <span class="badge bg-success">Sí</span>
+                                                    }
+                                                    else
+                                                    {
+                                                        <span class="badge bg-secondary">No</span>
+                                                    }
+                                                </td>
+                                            </tr>
+                                            <tr>
+                                                <td><strong>Estado:</strong></td>
+                                                <td>
+                                                    @if (producto.Inhabilitado)
+                                                    {
+                                                        <span class="badge bg-danger">Inhabilitado</span>
+                                                    }
+                                                    else
+                                                    {
+                                                        <span class="badge bg-success">Activo</span>
+                                                    }
+                                                </td>
+                                            </tr>
+                                        </table>
+                                    </div>
+                                </div>
+
+                                <div class="row mt-4">
+                                    <div class="col-12">
+                                        <h5 class="text-primary">Fechas</h5>
+                                        <table class="table table-borderless">
+                                            <tr>
+                                                <td><strong>Fecha de Alta:</strong></td>
+                                                <td>@producto.FechaAlta.ToString("dd/MM/yyyy HH:mm")</td>
+                                            </tr>
+                                            <tr>
+                                                <td><strong>Última Modificación:</strong></td>
+                                                <td>@(producto.FechaUltimaModificacion?.ToString("dd/MM/yyyy HH:mm") ?? "-")</td>
+                                            </tr>
+                                        </table>
+                                    </div>
+                                </div>
+
+                                @if (producto.PreciosVenta?.Any() == true)
+                                {
+                                    <div class="row mt-4">
+                                        <div class="col-12">
+                                            <h5 class="text-primary">Precios de Venta</h5>
+                                            <div class="table-responsive">
+                                                <table class="table table-sm table-striped">
+                                                    <thead>
+                                                        <tr>
+                                                            <th>Presentación</th>
+                                                            <th>Precio</th>
+                                                            <th>Lista de Precio</th>
+                                                            <th>Utilidad</th>
+                                                        </tr>
+                                                    </thead>
+                                                    <tbody>
+                                                        @foreach (var precio in producto.PreciosVenta)
+                                                        {
+                                                            <tr>
+                                                                <td>@(precio.Presentacion?.Nombre ?? "-")</td>
+                                                                <td>@precio.Precio.ToString("C")</td>
+                                                                <td>@(precio.ListaPrecio?.Nombre ?? "-")</td>
+                                                                <td>@precio.Utilidad%</td>
+                                                            </tr>
+                                                        }
+                                                    </tbody>
+                                                </table>
+                                            </div>
+                                        </div>
+                                    </div>
+                                }
+
+                                @if (producto.Proveedores?.Any() == true)
+                                {
+                                    <div class="row mt-4">
+                                        <div class="col-12">
+                                            <h5 class="text-primary">Proveedores</h5>
+                                            <div class="table-responsive">
+                                                <table class="table table-sm table-striped">
+                                                    <thead>
+                                                        <tr>
+                                                            <th>Proveedor</th>
+                                                            <th>Precio Costo</th>
+                                                            <th>Código</th>
+                                                            <th>Principal</th>
+                                                            <th>Última Compra</th>
+                                                        </tr>
+                                                    </thead>
+                                                    <tbody>
+                                                        @foreach (var proveedor in producto.Proveedores)
+                                                        {
+                                                            <tr>
+                                                                <td>@(proveedor.Proveedor?.Nombre ?? "-")</td>
+                                                                <td>@proveedor.PrecioCosto.ToString("C")</td>
+                                                                <td>@(string.IsNullOrEmpty(proveedor.CodigoProveedor) ? "-" : proveedor.CodigoProveedor)</td>
+                                                                <td>
+                                                                    @if (proveedor.EsPrincipal)
+                                                                    {
+                                                                        <span class="badge bg-primary">Principal</span>
+                                                                    }
+                                                                    else
+                                                                    {
+                                                                        <span class="badge bg-secondary">Secundario</span>
+                                                                    }
+                                                                </td>
+                                                                <td>@(proveedor.UltimaCompra?.ToString("dd/MM/yyyy") ?? "-")</td>
+                                                            </tr>
+                                                        }
+                                                    </tbody>
+                                                </table>
+                                            </div>
+                                        </div>
+                                    </div>
+                                }
+                            </div>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="text-center">
+                            <div class="spinner-border" role="status">
+                                <span class="visually-hidden">Cargando...</span>
+                            </div>
+                            <p class="mt-2">Cargando detalles del producto...</p>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@code {
+    [Parameter]
+    public int Id { get; set; }
+
+    private Producto? producto;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await CargarProducto();
+    }
+
+    private async Task CargarProducto()
+    {
+        producto = await ProductoService.ObtenerPorIdAsync(Id);
+        if (producto == null)
+        {
+            await JSRuntime.InvokeVoidAsync("alert", "Producto no encontrado");
+            NavigationManager.NavigateTo("/productos");
+        }
+    }
+
+    private void EditarProducto()
+    {
+        NavigationManager.NavigateTo($"/productos/editar/{Id}");
+    }
+
+    private void Volver()
+    {
+        NavigationManager.NavigateTo("/productos");
+    }
+}

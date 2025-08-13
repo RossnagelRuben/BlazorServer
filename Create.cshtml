@@ -1,0 +1,2167 @@
+@model TIENDA.Models.Producto
+
+@{
+    ViewData["Title"] = "Crear Producto";
+}
+
+<style>
+    .bg-light-green {
+        background-color: #d4edda !important;
+    }
+    
+    .border-success {
+        border-color: #28a745 !important;
+    }
+    
+    .text-success {
+        color: #28a745 !important;
+    }
+
+    /* Ocultar columnas en pantallas pequeñas */
+    @@media (max-width: 767.98px) {
+        .d-none-sm {
+            display: none;
+        }
+    }
+</style>
+
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-12">
+            <div class="card shadow">
+                <div class="card-header bg-primary text-white">
+                    <h3 class="mb-0">Crear Nuevo Producto</h3>
+                </div>
+                <div class="card-body">
+                    <form asp-action="Create" id="productoForm" novalidate>
+                        @Html.AntiForgeryToken()
+                        <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+                        
+                        <div class="form-row-flex">
+                            <!-- Columna izquierda: propiedades generales -->
+                            <div class="form-col-izq">
+                                <!-- Descripción Larga primero -->
+                                <div class="form-group mb-3">
+                                    <label asp-for="DescripcionLarga" class="control-label">Descripción Larga:</label>
+                                    <textarea asp-for="DescripcionLarga" class="form-control" id="DescripcionLarga" rows="3" required></textarea>
+                                    <span asp-validation-for="DescripcionLarga" class="text-danger"></span>
+                                </div>
+
+                                <!-- Descripción Corta sincronizada -->
+                                <div class="form-group mb-3">
+                                    <label asp-for="DescripcionCorta" class="control-label">Descripción Corta:</label>
+                                    <input asp-for="DescripcionCorta" class="form-control" id="DescripcionCorta" readonly />
+                                    <span asp-validation-for="DescripcionCorta" class="text-danger"></span>
+                                </div>
+
+                                <!-- Código Fábrica (no obligatorio) -->
+                                <div class="form-group mb-3">
+                                    <label asp-for="CodigoFabrica" class="control-label">Código Fábrica:</label>
+                                    <input asp-for="CodigoFabrica" class="form-control" />
+                                </div>
+
+                                <!-- Observaciones (no obligatorio) -->
+                                <div class="form-group mb-3">
+                                    <label asp-for="Observaciones" class="control-label">Observaciones:</label>
+                                    <textarea asp-for="Observaciones" class="form-control" rows="2"></textarea>
+                                </div>
+
+                                <!-- Línea de Impuestos, Presentación Compra y Venta -->
+                                <div class="linea-impuestos-presentaciones">
+                                    <div class="form-group mb-3">
+                                        <label asp-for="Impuestos" class="control-label">Impuestos:</label>
+                                        <div class="input-group">
+                                            <select asp-for="Impuestos" class="form-control" name="Impuestos" required>
+                                                <option value="10.5">10.5%</option>
+                                                <option value="21" selected>21%</option>
+                                            </select>
+                                        </div>
+                                        <span asp-validation-for="Impuestos" class="text-danger"></span>
+                                    </div>
+
+                                    <div class="form-group mb-3">
+                                        <label class="control-label">Presentación de Compra:</label>
+                                        <select class="form-control" id="PresentacionCompraId" name="PresentacionCompraId">
+                                            <option value="1" selected>BULTO</option>
+                                            <option value="2">UNIDAD</option>
+                                        </select>
+                                    </div>
+
+                                    <div class="form-group mb-3">
+                                        <label class="control-label">Presentación de Venta:</label>
+                                        <select class="form-control" id="PresentacionVentaId" name="PresentacionVentaId">
+                                            <option value="1" selected>BULTO</option>
+                                            <option value="2">UNIDAD</option>
+                                        </select>
+                                    </div>
+                                </div>
+
+                                <!-- Clasificación -->
+                                <div class="form-group mb-3">
+                                    <label asp-for="ClasificacionId" class="control-label">Clasificación:</label>
+                                    <div class="input-group">
+                                        <select asp-for="ClasificacionId" class="form-control" id="ClasificacionId">
+                                        </select>
+                                        <button type="button" class="btn btn-outline-secondary" title="Buscar y Gestionar" onclick="abrirModalClasificacion()">
+                                            <i class="fas fa-search"></i>
+                                        </button>
+                                    </div>
+                                </div>
+
+                                <!-- Marca -->
+                                <div class="form-group mb-3">
+                                    <label asp-for="MarcaId" class="control-label">Marca:</label>
+                                    <div class="input-group">
+                                        <select asp-for="MarcaId" class="form-control" id="MarcaId">
+                                        </select>
+                                        <button type="button" class="btn btn-outline-secondary" title="Buscar y Gestionar" onclick="abrirModalMarca()">
+                                            <i class="fas fa-search"></i>
+                                        </button>
+                                    </div>
+                                </div>
+
+                                <!-- Rubro/Familia -->
+                                <div class="form-group mb-3">
+                                    <label asp-for="RubroFamiliaId" class="control-label">Rubro/Familia:</label>
+                                    <div class="input-group">
+                                        <select asp-for="RubroFamiliaId" class="form-control">
+                                            <option value="">Seleccione un rubro/familia</option>
+                                            <option value="1">Ejemplo Rubro 1</option>
+                                            <option value="2">Ejemplo Rubro 2</option>
+                                            <option value="3">Ejemplo Rubro 3</option>
+                                        </select>
+                                        <button type="button" class="btn btn-outline-secondary" title="Buscar y Gestionar" onclick="abrirModalRubroFamilia()">
+                                            <i class="fas fa-search"></i>
+                                        </button>
+                                    </div>
+                                </div>
+
+                                <!-- Tipo -->
+                                <div class="form-group mb-3">
+                                    <label asp-for="TipoId" class="control-label">Tipo:</label>
+                                    <div class="input-group">
+                                        <select asp-for="TipoId" class="form-control">
+                                            <option value="">Seleccione un tipo</option>
+                                            <option value="1">Ejemplo Tipo 1</option>
+                                            <option value="2">Ejemplo Tipo 2</option>
+                                            <option value="3">Ejemplo Tipo 3</option>
+                                        </select>
+                                        <button type="button" class="btn btn-outline-secondary" title="Buscar y Gestionar" onclick="abrirModalTipo()">
+                                            <i class="fas fa-search"></i>
+                                        </button>
+                                    </div>
+                                </div>
+
+                                <!-- Proveedores -->
+                                <div class="form-group mb-3">
+                                    <label class="control-label">Proveedores:</label>
+                                    <div class="input-group mb-2">
+                                        <button type="button" class="btn btn-outline-secondary" title="Buscar y Gestionar" onclick="abrirModalProveedores()">
+                                            <i class="fas fa-search"></i> Gestionar Proveedores
+                                        </button>
+                                    </div>
+                                    <div id="proveedoresContainer"></div>
+                                </div>
+
+                                <!-- Checkboxes -->
+                                <div class="checkbox-inline-group">
+                                    <div class="form-check mb-0">
+                                        <input asp-for="ControlaStock" class="form-check-input" />
+                                        <label asp-for="ControlaStock" class="form-check-label">Controla Stock</label>
+                                    </div>
+                                    <div class="form-check mb-0">
+                                        <input asp-for="Inhabilitado" class="form-check-input" />
+                                        <label asp-for="Inhabilitado" class="form-check-label">Inhabilitado</label>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Columna derecha: imagen y presentaciones -->
+                            <div class="form-col-der">
+                                <!-- Imagen -->
+                                <div class="mb-4">
+                                    <div id="imagenPreview" class="img-preview-brush mb-2 mx-auto">
+                                        <i class="fas fa-image fa-3x text-muted"></i>
+                                    </div>
+                                    <div class="w-100">
+                                        <label class="control-label">Imagen:</label>
+                                        <input type="file" id="imagenInput" class="form-control" accept="image/*" />
+                                        <input type="hidden" asp-for="ImagenBase64" id="imagenBase64" />
+                                    </div>
+                                </div>
+
+                                <!-- Precios y costos -->
+                                <div class="row g-3 mb-4">
+                                    <div class="col-md-4">
+                                        <label for="PrecioCompra" class="form-label">Compra:</label>
+                                        <div class="input-group">
+                                        <span class="input-group-text">$</span>
+                                        <input asp-for="PrecioCompra" class="form-control" id="PrecioCompra" />
+                                    </div>
+                                    </div>
+                                    <div class="col-md-3">
+                                        <label for="PorcentajeCostos" class="form-label">% Costo:</label>
+                                        <div class="input-group">
+                                        <input asp-for="PorcentajeCostos" class="form-control" id="PorcentajeCostos" />
+                                        <span class="input-group-text">%</span>
+                                    </div>
+                                    </div>
+                                    <div class="col-md-5">
+                                        <label for="CostoReal" class="form-label">Costo Real Unitario:</label>
+                                        <div class="input-group">
+                                        <span class="input-group-text">$</span>
+                                        <input asp-for="CostoReal" class="form-control" id="CostoReal" readonly />
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Presentaciones -->
+                                <div id="presentacionesContainer"></div>
+                            </div>
+                        </div>
+
+                        <!-- Botones de acción -->
+                        <div class="form-group text-center mt-4">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-save"></i> Guardar
+                            </button>
+                            <a asp-action="Index" class="btn btn-secondary">
+                                <i class="fas fa-arrow-left"></i> Volver
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modales para CRUD -->
+
+<!-- Modal Clasificaciones -->
+<div class="modal fade" id="clasificacionModal" tabindex="-1">
+    <div class="modal-dialog modal-xl">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Gestión de Clasificaciones</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h6>Lista de Clasificaciones</h6>
+                    <button type="button" class="btn btn-primary btn-sm" data-bs-toggle="modal" data-bs-target="#createClasificacionModal">
+                        <i class="fas fa-plus"></i> Nueva Clasificación
+                    </button>
+                </div>
+                <div class="mb-3">
+                    <div class="input-group">
+                        <span class="input-group-text"><i class="fas fa-search"></i></span>
+                        <input type="text" class="form-control" id="buscarClasificacion" placeholder="Buscar clasificaciones..." onkeyup="filtrarClasificacion()">
+                    </div>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-striped">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Nombre</th>
+                                <th>Descripción</th>
+                                <th>Estado</th>
+                                <th>Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <!-- Los datos se cargan dinámicamente -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cerrar</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Crear Clasificación -->
+<div class="modal fade" id="createClasificacionModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Nueva Clasificación</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form id="createClasificacionForm">
+                @Html.AntiForgeryToken()
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label for="nombre" class="form-label">Nombre</label>
+                        <input type="text" class="form-control" id="nombre" name="nombre" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="descripcion" class="form-label">Descripción</label>
+                        <textarea class="form-control" id="descripcion" name="descripcion" rows="3"></textarea>
+                    </div>
+                    <div class="mb-3">
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" id="activo" name="activo" checked>
+                            <label class="form-check-label" for="activo">Activo</label>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="submit" class="btn btn-primary">Guardar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Editar Clasificación -->
+<div class="modal fade" id="editClasificacionModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Editar Clasificación</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form id="editClasificacionForm">
+                @Html.AntiForgeryToken()
+                <div class="modal-body">
+                    <input type="hidden" id="editClasificacionId" name="id">
+                    <div class="mb-3">
+                        <label for="editClasificacionNombre" class="form-label">Nombre</label>
+                        <input type="text" class="form-control" id="editClasificacionNombre" name="nombre" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="editClasificacionDescripcion" class="form-label">Descripción</label>
+                        <textarea class="form-control" id="editClasificacionDescripcion" name="descripcion" rows="3"></textarea>
+                    </div>
+                    <div class="mb-3">
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" id="editClasificacionActivo" name="activo">
+                            <label class="form-check-label" for="editClasificacionActivo">Activo</label>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="submit" class="btn btn-primary">Guardar Cambios</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Eliminar Clasificación -->
+<div class="modal fade" id="deleteClasificacionModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Confirmar Eliminación</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <p>¿Está seguro que desea eliminar la clasificación "<span id="deleteClasificacionNombre"></span>"?</p>
+                <p class="text-danger">Esta acción no se puede deshacer.</p>
+                <input type="hidden" id="deleteClasificacionId">
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                <button type="button" class="btn btn-danger" onclick="confirmarEliminacionClasificacion()">Eliminar</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Marcas -->
+<div class="modal fade" id="marcaModal" tabindex="-1">
+    <div class="modal-dialog modal-xl">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Gestión de Marcas</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h6>Lista de Marcas</h6>
+                    <button type="button" class="btn btn-primary btn-sm" data-bs-toggle="modal" data-bs-target="#createMarcaModal">
+                        <i class="fas fa-plus"></i> Nueva Marca
+                    </button>
+                </div>
+                <div class="mb-3">
+                    <div class="input-group">
+                        <span class="input-group-text"><i class="fas fa-search"></i></span>
+                        <input type="text" class="form-control" id="buscarMarca" placeholder="Buscar marcas..." onkeyup="filtrarMarca()">
+                    </div>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-striped">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Descripción</th>
+                                <th>Estado</th>
+                                <th>Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <!-- Los datos se cargan dinámicamente -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cerrar</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Crear Marca -->
+<div class="modal fade" id="createMarcaModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Nueva Marca</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form id="createMarcaForm">
+                @Html.AntiForgeryToken()
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label for="descripcion" class="form-label">Descripción</label>
+                        <input type="text" class="form-control" id="descripcion" name="descripcion" required>
+                    </div>
+                    <div class="mb-3">
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" id="activo" name="activo" checked>
+                            <label class="form-check-label" for="activo">Activo</label>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="submit" class="btn btn-primary">Guardar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Editar Marca -->
+<div class="modal fade" id="editMarcaModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Editar Marca</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form id="editMarcaForm">
+                @Html.AntiForgeryToken()
+                <div class="modal-body">
+                    <input type="hidden" id="editMarcaId" name="id">
+                    <div class="mb-3">
+                        <label for="editMarcaDescripcion" class="form-label">Descripción</label>
+                        <input type="text" class="form-control" id="editMarcaDescripcion" name="descripcion" required>
+                    </div>
+                    <div class="mb-3">
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" id="editMarcaActivo" name="activo">
+                            <label class="form-check-label" for="editMarcaActivo">Activo</label>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="submit" class="btn btn-primary">Guardar Cambios</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Eliminar Marca -->
+<div class="modal fade" id="deleteMarcaModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Confirmar Eliminación</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <p>¿Está seguro que desea eliminar la marca "<span id="deleteMarcaDescripcion"></span>"?</p>
+                <p class="text-danger">Esta acción no se puede deshacer.</p>
+                <input type="hidden" id="deleteMarcaId">
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                <button type="button" class="btn btn-danger" onclick="confirmarEliminacionMarca()">Eliminar</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Rubros/Familias -->
+<div class="modal fade" id="rubroFamiliaModal" tabindex="-1">
+    <div class="modal-dialog modal-xl">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Gestión de Rubros/Familias</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h6>Lista de Rubros/Familias</h6>
+                    <button type="button" class="btn btn-primary btn-sm" data-bs-toggle="modal" data-bs-target="#createRubroFamiliaModal">
+                        <i class="fas fa-plus"></i> Nuevo Rubro/Familia
+                    </button>
+                </div>
+                <div class="mb-3">
+                    <div class="input-group">
+                        <span class="input-group-text"><i class="fas fa-search"></i></span>
+                        <input type="text" class="form-control" id="buscarRubroFamilia" placeholder="Buscar rubros/familias..." onkeyup="filtrarRubroFamilia()">
+                    </div>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-striped">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Nombre</th>
+                                <th>Descripción</th>
+                                <th>Estado</th>
+                                <th>Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <!-- Los datos se cargan dinámicamente -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cerrar</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Crear Rubro/Familia -->
+<div class="modal fade" id="createRubroFamiliaModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Nuevo Rubro/Familia</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form id="createRubroFamiliaForm">
+                @Html.AntiForgeryToken()
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label for="nombre" class="form-label">Nombre</label>
+                        <input type="text" class="form-control" id="nombre" name="nombre" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="descripcion" class="form-label">Descripción</label>
+                        <textarea class="form-control" id="descripcion" name="descripcion" rows="3"></textarea>
+                    </div>
+                    <div class="mb-3">
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" id="activo" name="activo" checked>
+                            <label class="form-check-label" for="activo">Activo</label>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="submit" class="btn btn-primary">Guardar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Editar Rubro/Familia -->
+<div class="modal fade" id="editRubroFamiliaModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Editar Rubro/Familia</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form id="editRubroFamiliaForm">
+                @Html.AntiForgeryToken()
+                <div class="modal-body">
+                    <input type="hidden" id="editRubroFamiliaId" name="id">
+                    <div class="mb-3">
+                        <label for="editRubroFamiliaNombre" class="form-label">Nombre</label>
+                        <input type="text" class="form-control" id="editRubroFamiliaNombre" name="nombre" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="editRubroFamiliaDescripcion" class="form-label">Descripción</label>
+                        <textarea class="form-control" id="editRubroFamiliaDescripcion" name="descripcion" rows="3"></textarea>
+                    </div>
+                    <div class="mb-3">
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" id="editRubroFamiliaActivo" name="activo">
+                            <label class="form-check-label" for="editRubroFamiliaActivo">Activo</label>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="submit" class="btn btn-primary">Guardar Cambios</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Eliminar Rubro/Familia -->
+<div class="modal fade" id="deleteRubroFamiliaModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Confirmar Eliminación</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <p>¿Está seguro que desea eliminar el rubro/familia "<span id="deleteRubroFamiliaNombre"></span>"?</p>
+                <p class="text-danger">Esta acción no se puede deshacer.</p>
+                <input type="hidden" id="deleteRubroFamiliaId">
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                <button type="button" class="btn btn-danger" onclick="confirmarEliminacionRubroFamilia()">Eliminar</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Tipos -->
+<div class="modal fade" id="tipoModal" tabindex="-1">
+    <div class="modal-dialog modal-xl">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Gestión de Tipos</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h6>Lista de Tipos</h6>
+                    <button type="button" class="btn btn-primary btn-sm" data-bs-toggle="modal" data-bs-target="#createTipoModal">
+                        <i class="fas fa-plus"></i> Nuevo Tipo
+                    </button>
+                </div>
+                <div class="mb-3">
+                    <div class="input-group">
+                        <span class="input-group-text"><i class="fas fa-search"></i></span>
+                        <input type="text" class="form-control" id="buscarTipo" placeholder="Buscar tipos..." onkeyup="filtrarTipo()">
+                    </div>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-striped">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Nombre</th>
+                                <th>Descripción</th>
+                                <th>Estado</th>
+                                <th>Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <!-- Los datos se cargan dinámicamente -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cerrar</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Crear Tipo -->
+<div class="modal fade" id="createTipoModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Nuevo Tipo</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form id="createTipoForm">
+                @Html.AntiForgeryToken()
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label for="nombre" class="form-label">Nombre</label>
+                        <input type="text" class="form-control" id="nombre" name="nombre" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="descripcion" class="form-label">Descripción</label>
+                        <textarea class="form-control" id="descripcion" name="descripcion" rows="3"></textarea>
+                    </div>
+                    <div class="mb-3">
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" id="activo" name="activo" checked>
+                            <label class="form-check-label" for="activo">Activo</label>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="submit" class="btn btn-primary">Guardar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Editar Tipo -->
+<div class="modal fade" id="editTipoModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Editar Tipo</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form id="editTipoForm">
+                <div class="modal-body">
+                    <input type="hidden" id="editTipoId" name="id">
+                    <div class="mb-3">
+                        <label for="editTipoNombre" class="form-label">Nombre</label>
+                        <input type="text" class="form-control" id="editTipoNombre" name="nombre" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="editTipoDescripcion" class="form-label">Descripción</label>
+                        <textarea class="form-control" id="editTipoDescripcion" name="descripcion" rows="3"></textarea>
+                    </div>
+                    <div class="mb-3">
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" id="editTipoActivo" name="activo">
+                            <label class="form-check-label" for="editTipoActivo">Activo</label>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="submit" class="btn btn-primary">Guardar Cambios</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Eliminar Tipo -->
+<div class="modal fade" id="deleteTipoModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Confirmar Eliminación</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <p>¿Está seguro que desea eliminar el tipo "<span id="deleteTipoNombre"></span>"?</p>
+                <p class="text-danger">Esta acción no se puede deshacer.</p>
+                <input type="hidden" id="deleteTipoId">
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                <button type="button" class="btn btn-danger" onclick="confirmarEliminacionTipo()">Eliminar</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Proveedores -->
+<div class="modal fade" id="proveedoresModal" tabindex="-1">
+    <div class="modal-dialog modal-xl">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Gestión de Proveedores</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h6>Lista de Proveedores</h6>
+                    <button type="button" class="btn btn-primary btn-sm" data-bs-toggle="modal" data-bs-target="#createProveedorModal">
+                        <i class="fas fa-plus"></i> Nuevo Proveedor
+                    </button>
+                </div>
+                <div class="mb-3">
+                    <div class="input-group">
+                        <span class="input-group-text"><i class="fas fa-search"></i></span>
+                        <input type="text" class="form-control" id="buscarProveedor" placeholder="Buscar proveedores..." onkeyup="filtrarProveedor()">
+                    </div>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-striped">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Nombre</th>
+                                <th>Descripción</th>
+                                <th>Código</th>
+                                <th>Estado</th>
+                                <th>Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <!-- Los datos se cargan dinámicamente -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cerrar</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Crear Proveedor -->
+<div class="modal fade" id="createProveedorModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Nuevo Proveedor</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form id="createProveedorForm">
+                @Html.AntiForgeryToken()
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label for="nombre" class="form-label">Nombre</label>
+                        <input type="text" class="form-control" id="nombre" name="nombre" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="descripcion" class="form-label">Descripción</label>
+                        <textarea class="form-control" id="descripcion" name="descripcion" rows="3"></textarea>
+                    </div>
+                    <div class="mb-3">
+                        <label for="codigo" class="form-label">Código del Proveedor</label>
+                        <input type="text" class="form-control" id="codigo" name="codigo" placeholder="Código del producto en este proveedor">
+                    </div>
+                    <div class="mb-3">
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" id="activo" name="activo" checked>
+                            <label class="form-check-label" for="activo">Activo</label>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="submit" class="btn btn-primary">Guardar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Editar Proveedor -->
+<div class="modal fade" id="editProveedorModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Editar Proveedor</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form id="editProveedorForm">
+                @Html.AntiForgeryToken()
+                <div class="modal-body">
+                    <input type="hidden" id="editProveedorId" name="id">
+                    <div class="mb-3">
+                        <label for="editProveedorNombre" class="form-label">Nombre</label>
+                        <input type="text" class="form-control" id="editProveedorNombre" name="nombre" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="editProveedorDescripcion" class="form-label">Descripción</label>
+                        <textarea class="form-control" id="editProveedorDescripcion" name="descripcion" rows="3"></textarea>
+                    </div>
+                    <div class="mb-3">
+                        <label for="editProveedorCodigo" class="form-label">Código del Proveedor</label>
+                        <input type="text" class="form-control" id="editProveedorCodigo" name="codigo" placeholder="Código del producto en este proveedor">
+                    </div>
+                    <div class="mb-3">
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" id="editProveedorActivo" name="activo">
+                            <label class="form-check-label" for="editProveedorActivo">Activo</label>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="submit" class="btn btn-primary">Guardar Cambios</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Eliminar Proveedor -->
+<div class="modal fade" id="deleteProveedorModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Confirmar Eliminación</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <p>¿Está seguro que desea eliminar el proveedor "<span id="deleteProveedorNombre"></span>"?</p>
+                <p class="text-danger">Esta acción no se puede deshacer.</p>
+                <input type="hidden" id="deleteProveedorId">
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                <button type="button" class="btn btn-danger" onclick="confirmarEliminacionProveedor()">Eliminar</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Buscador -->
+<div class="modal fade" id="buscadorModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Buscar <span id="buscadorTitulo"></span></h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="mb-3">
+                    <input type="text" class="form-control" id="buscadorInput" placeholder="Escriba para buscar..." onkeyup="filtrarBusqueda()">
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-striped">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Nombre</th>
+                                <th>Descripción</th>
+                                <th>Estado</th>
+                                <th>Acción</th>
+                            </tr>
+                        </thead>
+                        <tbody id="buscadorTbody">
+                            <!-- Los datos se cargan dinámicamente -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cerrar</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        // Presentaciones posibles
+        const presentacionesPosibles = [
+            { id: 1, nombre: 'BULTO' },
+            { id: 2, nombre: 'UNIDAD' }
+        ];
+        let presentacionesActivas = [1, 2];
+        const listasFijas = [
+            { id: 0, nombre: 'General', obligatoria: true },
+            { id: 1, nombre: 'Mayorista', obligatoria: false },
+            { id: 2, nombre: 'Clientes Especiales', obligatoria: false }
+        ];
+        const proveedoresFijos = [
+            // Lista vacía - no hay proveedores por defecto
+        ];
+        let proveedoresSeleccionados = [];
+        let codigosBarras = {};
+        let listasPorPresentacion = {
+            1: [0],
+            2: [0]
+        };
+
+        // Sincronizar Descripción Larga con Corta SIEMPRE
+        document.getElementById('DescripcionLarga').addEventListener('input', function(e) {
+            document.getElementById('DescripcionCorta').value = e.target.value.substring(0, 10);
+        });
+        // Deshabilitar edición manual de Descripción Corta
+        document.getElementById('DescripcionCorta').setAttribute('readonly', 'readonly');
+
+        // Preview de imagen
+        document.getElementById('imagenInput').addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    const base64 = e.target.result;
+                    document.getElementById('imagenBase64').value = base64;
+                    const preview = document.getElementById('imagenPreview');
+                    preview.innerHTML = `<img src="${base64}" class="img-fluid" style="max-width:180px;max-height:180px;" />`;
+                };
+                reader.readAsDataURL(file);
+            }
+        });
+
+        function calcularCostoReal() {
+            const precioCompra = parseFloat(document.getElementById('PrecioCompra').value) || 0;
+            const porcentajeCostos = parseFloat(document.getElementById('PorcentajeCostos').value) || 0;
+            const costoReal = precioCompra * (1 + porcentajeCostos / 100);
+            document.getElementById('CostoReal').value = costoReal.toFixed(2);
+            recalcularPreciosPresentaciones();
+        }
+        document.getElementById('PrecioCompra').addEventListener('input', calcularCostoReal);
+        document.getElementById('PorcentajeCostos').addEventListener('input', calcularCostoReal);
+
+        function renderPresentaciones() {
+            console.log('renderPresentaciones llamada');
+            console.log('presentacionesActivas:', presentacionesActivas);
+            const container = document.getElementById('presentacionesContainer');
+            console.log('container:', container);
+            container.innerHTML = '';
+            presentacionesActivas.forEach(presId => {
+                const pres = presentacionesPosibles.find(p => p.id === presId);
+                console.log('pres:', pres);
+                const card = document.createElement('div');
+                card.className = `card mb-3 ${pres.id === 1 ? 'card-bulto' : 'card-unidad'}`;
+                card.innerHTML = `
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <h5 class="card-title mb-0">${pres.nombre}</h5>
+                            <button type="button" class="btn btn-sm btn-danger btn-quitar-presentacion" data-pres="${pres.id}">
+                                <i class="fas fa-times"></i>
+                            </button>
+                        </div>
+                        <div class="row mb-2">
+                            <div class="col-6">
+                                <label class="form-label">Fracciones:</label>
+                                <input type="number" class="form-control fracciones-input" data-pres="${pres.id}" value="1" min="1" />
+                            </div>
+                            <div class="col-6">
+                                <label class="form-label">Tipo de Medida:</label>
+                                <select class="form-control medida-input" data-pres="${pres.id}">
+                                    <option value="Unidades">Unidades</option>
+                                    <option value="Metros">Metros</option>
+                                    <option value="Kilogramos">Kilogramos</option>
+                                    <option value="Litros">Litros</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="mb-2">
+                            <label class="form-label">Códigos de Barras:</label>
+                            <div class="d-flex flex-wrap gap-2 mb-2" id="codigos-barras-${pres.id}"></div>
+                            <div class="input-group">
+                                <input type="text" class="form-control codigo-barras-input" data-pres="${pres.id}" placeholder="Agregar código..." />
+                                <button type="button" class="btn btn-success btn-add-codigo-barras" data-pres="${pres.id}">
+                                    <i class="fas fa-plus"></i>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="listas-precios" id="listas-precios-${pres.id}">
+                            <table class="table table-sm table-bordered mb-0">
+                                <thead>
+                                    <tr>
+                                        <th>Lista</th>
+                                        <th>% Utilidad</th>
+                                        <th>Precio Venta</th>
+                                        <th></th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    ${listasPorPresentacion[pres.id].map(listaId => {
+                                        const lista = listasFijas.find(l => l.id === listaId);
+                                        return `
+                                            <tr>
+                                                <td>${lista.nombre}</td>
+                                                <td><input type="number" class="form-control form-control-sm utilidad-input" data-lista="${lista.id}" placeholder="%" /></td>
+                                                <td>
+                                                    <div class="input-group input-group-sm">
+                                                        <span class="input-group-text">$</span>
+                                                        <input type="number" class="form-control precio-venta-input" data-lista="${lista.id}" readonly />
+                                                    </div>
+                                                </td>
+                                                <td>
+                                                    ${lista.obligatoria ? '' : `<button type=\"button\" class=\"btn btn-sm btn-danger btn-quitar-lista\" data-pres=\"${pres.id}\" data-lista=\"${lista.id}\"><i class=\"fas fa-times\"></i></button>`}
+                                                </td>
+                                            </tr>
+                                        `;
+                                    }).join('')}
+                                </tbody>
+                            </table>
+                        </div>
+                        <div class="d-flex justify-content-center align-items-center mt-2">
+                            ${(() => {
+                                const disponibles = listasFijas.filter(l => !l.obligatoria && !listasPorPresentacion[pres.id].includes(l.id));
+                                if (disponibles.length > 0) {
+                                    return `<button type=\"button\" class=\"btn btn-success btn-sm btn-add-lista ms-1\" data-pres=\"${pres.id}\" data-lista=\"${disponibles[0].id}\"><i class=\"fas fa-plus\"></i> ${disponibles[0].nombre}</button>`;
+                                }
+                                return '';
+                            })()}
+                        </div>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+            if (presentacionesActivas.length < 2) {
+                const btnAddPres = document.createElement('div');
+                btnAddPres.className = 'text-center mb-3';
+                const disponibles = presentacionesPosibles.filter(p => !presentacionesActivas.includes(p.id));
+                if (disponibles.length > 0) {
+                    btnAddPres.innerHTML = `<button type=\"button\" class=\"btn btn-success btn-add-presentacion\" data-pres=\"${disponibles[0].id}\"><i class=\"fas fa-plus\"></i> Agregar ${disponibles[0].nombre}</button>`;
+                    container.appendChild(btnAddPres);
+                }
+            }
+            attachPresentacionesEvents();
+        }
+        function attachPresentacionesEvents() {
+            document.querySelectorAll('.btn-quitar-presentacion').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const presId = parseInt(this.dataset.pres);
+                    presentacionesActivas = presentacionesActivas.filter(id => id !== presId);
+                    renderPresentaciones();
+                });
+            });
+            document.querySelectorAll('.btn-add-presentacion').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const presId = parseInt(this.dataset.pres);
+                    if (!presentacionesActivas.includes(presId) && presentacionesActivas.length < 2) {
+                        presentacionesActivas.push(presId);
+                        if (!listasPorPresentacion[presId]) listasPorPresentacion[presId] = [0];
+                        renderPresentaciones();
+                    }
+                });
+            });
+            document.querySelectorAll('.btn-quitar-lista').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const presId = parseInt(this.dataset.pres);
+                    const listaId = parseInt(this.dataset.lista);
+                    listasPorPresentacion[presId] = listasPorPresentacion[presId].filter(id => id !== listaId);
+                    renderPresentaciones();
+                });
+            });
+            document.querySelectorAll('.btn-add-lista').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const presId = parseInt(this.dataset.pres);
+                    const listaId = parseInt(this.dataset.lista);
+                    if (!listasPorPresentacion[presId].includes(listaId)) {
+                        listasPorPresentacion[presId].push(listaId);
+                        renderPresentaciones();
+                    }
+                });
+            });
+            document.querySelectorAll('.btn-add-codigo-barras').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const presId = this.dataset.pres;
+                    const input = document.querySelector(`.codigo-barras-input[data-pres=\"${presId}\"]`);
+                    const codigo = input.value.trim();
+                    if (codigo) {
+                        if (!codigosBarras[presId]) codigosBarras[presId] = [];
+                        if (!codigosBarras[presId].includes(codigo)) {
+                            codigosBarras[presId].push(codigo);
+                            renderCodigosBarras(presId);
+                        }
+                        input.value = '';
+                    }
+                });
+            });
+            document.querySelectorAll('.utilidad-input').forEach(input => {
+                input.addEventListener('input', recalcularPreciosPresentaciones);
+            });
+        }
+        function renderCodigosBarras(presId) {
+            const container = document.getElementById(`codigos-barras-${presId}`);
+            container.innerHTML = '';
+            if (codigosBarras[presId]) {
+                codigosBarras[presId].forEach(codigo => {
+                    const chip = document.createElement('div');
+                    chip.className = 'badge bg-primary d-flex align-items-center gap-1';
+                    chip.innerHTML = `
+                        ${codigo}
+                        <button type=\"button\" class=\"btn btn-sm btn-light p-0\" onclick=\"quitarCodigoBarras(${presId}, '${codigo}')\"><i class=\"fas fa-times\"></i></button>
+                    `;
+                    container.appendChild(chip);
+                });
+            }
+        }
+        function quitarCodigoBarras(presId, codigo) {
+            codigosBarras[presId] = codigosBarras[presId].filter(c => c !== codigo);
+            renderCodigosBarras(presId);
+        }
+        function recalcularPreciosPresentaciones() {
+            const costoReal = parseFloat(document.getElementById('CostoReal').value) || 0;
+            const impuestos = parseFloat(document.querySelector('select[name="Impuestos"]').value) || 21;
+            document.querySelectorAll('.listas-precios').forEach(tabla => {
+                tabla.querySelectorAll('tr').forEach(row => {
+                    const utilidadInput = row.querySelector('.utilidad-input');
+                    const precioVentaInput = row.querySelector('.precio-venta-input');
+                    if (utilidadInput && precioVentaInput) {
+                        const utilidad = parseFloat(utilidadInput.value) || 0;
+                        const precioVenta = costoReal * (1 + utilidad/100) * (1 + impuestos/100);
+                        precioVentaInput.value = precioVenta.toFixed(2);
+                    }
+                });
+            });
+        }
+        // Renderizar proveedores SIN select box, solo nombre fijo
+        function renderProveedores() {
+            console.log('=== RENDERIZAR PROVEEDORES ===');
+            console.log('proveedoresSeleccionados:', proveedoresSeleccionados);
+            console.log('proveedoresFijos:', proveedoresFijos);
+            
+            const container = document.getElementById('proveedoresContainer');
+            console.log('Container encontrado:', container);
+            container.innerHTML = '';
+            
+            proveedoresSeleccionados.forEach((provId, idx) => {
+                console.log(`Procesando proveedor ${idx}:`, provId);
+                const prov = proveedoresFijos.find(p => p.id === provId);
+                console.log('Proveedor encontrado en proveedoresFijos:', prov);
+                
+                if (!prov) {
+                    console.error('No se encontró el proveedor en proveedoresFijos:', provId);
+                    return;
+                }
+                
+                const isPrincipal = idx === 0;
+                const cardClass = isPrincipal 
+                    ? 'proveedor-card mb-3 border border-success rounded p-3 position-relative bg-light-green' 
+                    : 'proveedor-card mb-3 border rounded p-3 position-relative';
+                
+                const card = document.createElement('div');
+                card.className = cardClass;
+                card.innerHTML = `
+                    <div class="d-flex justify-content-between align-items-start mb-3">
+                        <h6 class="mb-0 ${isPrincipal ? 'text-success fw-bold' : 'text-muted'}">
+                            ${isPrincipal ? 'Proveedor Principal' : 'Proveedor ' + (idx + 1)}: ${prov.nombre}
+                        </h6>
+                        <button type="button" class="btn btn-sm btn-danger btn-quitar-proveedor" data-idx="${idx}" title="Quitar proveedor">
+                            <i class="fas fa-times"></i>
+                        </button>
+                    </div>
+                    <div class="row g-3">
+                        <div class="col-md-3">
+                            <label class="form-label small text-muted">Código del Proveedor:</label>
+                            <input type="text" class="form-control form-control-sm proveedor-codigo" placeholder="Código del producto en este proveedor" value="${prov.codigo || ''}" />
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label small text-muted">Precio de Costo:</label>
+                            <div class="input-group input-group-sm">
+                            <span class="input-group-text">$</span>
+                                <input type="number" class="form-control proveedor-precio" placeholder="Precio de costo" step="0.01" value="${prov.precioCosto || ''}" />
+                        </div>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label small text-muted">% Costos Adicionales:</label>
+                            <div class="input-group input-group-sm">
+                                <input type="number" class="form-control proveedor-costo" placeholder="% Costos" step="0.01" value="${prov.porcentajeCostos || ''}" />
+                            <span class="input-group-text">%</span>
+                        </div>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label small text-muted">Costo Final Real:</label>
+                            <div class="input-group input-group-sm">
+                            <span class="input-group-text">$</span>
+                                <input type="number" class="form-control proveedor-costo-real" readonly step="0.01" value="${prov.costoReal || ''}" />
+                        </div>
+                        </div>
+                    </div>
+                `;
+                container.appendChild(card);
+                console.log('Card agregada al container');
+                
+                // Agregar event listeners para calcular costo real
+                const precioInput = card.querySelector('.proveedor-precio');
+                const costoInput = card.querySelector('.proveedor-costo');
+                const costoRealInput = card.querySelector('.proveedor-costo-real');
+                const codigoInput = card.querySelector('.proveedor-codigo');
+                
+                const calcularCostoRealProveedor = () => {
+                    const precio = parseFloat(precioInput.value) || 0;
+                    const porcentaje = parseFloat(costoInput.value) || 0;
+                    const costoReal = precio * (1 + porcentaje / 100);
+                    costoRealInput.value = costoReal.toFixed(2);
+                    
+                    // Guardar datos en proveedoresFijos
+                    const proveedorIndex = proveedoresFijos.findIndex(p => p.id === provId);
+                    if (proveedorIndex !== -1) {
+                        proveedoresFijos[proveedorIndex].precioCosto = precio;
+                        proveedoresFijos[proveedorIndex].porcentajeCostos = porcentaje;
+                        proveedoresFijos[proveedorIndex].costoReal = costoReal;
+                        proveedoresFijos[proveedorIndex].codigo = codigoInput.value;
+                    }
+                };
+                
+                precioInput.addEventListener('input', calcularCostoRealProveedor);
+                costoInput.addEventListener('input', calcularCostoRealProveedor);
+                codigoInput.addEventListener('input', () => {
+                    const proveedorIndex = proveedoresFijos.findIndex(p => p.id === provId);
+                    if (proveedorIndex !== -1) {
+                        proveedoresFijos[proveedorIndex].codigo = codigoInput.value;
+                    }
+                });
+                
+                card.querySelector('.btn-quitar-proveedor').addEventListener('click', function() {
+                    proveedoresSeleccionados.splice(idx, 1);
+                    renderProveedores();
+                });
+            });
+            
+            console.log('Renderizado completado. Cards en container:', container.children.length);
+        }
+        window.addEventListener('DOMContentLoaded', function() {
+            // Cargar opciones de los selects
+            cargarOpcionesSelects();
+            
+            renderPresentaciones();
+                        renderProveedores();
+            calcularCostoReal();
+            document.querySelector('select[name="Impuestos"]').value = "21";
+            document.getElementById('productoForm').addEventListener('submit', function(e) {
+                // Elimino cualquier clase is-invalid de todos los campos antes de validar
+                document.querySelectorAll('.form-control, textarea, select').forEach(ctrl => {
+                    if (ctrl.id !== 'DescripcionLarga') ctrl.classList.remove('is-invalid');
+                });
+                // Validación personalizada: Descripción Larga obligatoria
+                const descLarga = document.getElementById('DescripcionLarga');
+                if (!descLarga.value.trim()) {
+                    e.preventDefault();
+                    descLarga.classList.add('is-invalid');
+                    descLarga.focus();
+                    descLarga.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    return false;
+                } else {
+                    descLarga.classList.remove('is-invalid');
+                }
+                // Refuerzo: elimino cualquier is-invalid de los demás campos por si el navegador la agrega
+                setTimeout(() => {
+                    document.querySelectorAll('.form-control, textarea, select').forEach(ctrl => {
+                        if (ctrl.id !== 'DescripcionLarga') ctrl.classList.remove('is-invalid');
+                    });
+                }, 10);
+            });
+        });
+        function buscarClasificacion() {
+            tipoBusqueda = 'Clasificaciones';
+            document.getElementById('buscadorTitulo').textContent = 'Clasificaciones';
+            fetch('/Clasificaciones/GetData')
+                .then(response => response.json())
+                .then(data => {
+                    datosBusqueda = data;
+                    mostrarDatosBusqueda(data);
+                    const modal = new bootstrap.Modal(document.getElementById('buscadorModal'));
+                    modal.show();
+                });
+        }
+        function buscarMarca() {
+            tipoBusqueda = 'Marcas';
+            document.getElementById('buscadorTitulo').textContent = 'Marcas';
+            fetch('/Marcas/GetData')
+                .then(response => response.json())
+                .then(data => {
+                    datosBusqueda = data;
+                    mostrarDatosBusqueda(data);
+                    const modal = new bootstrap.Modal(document.getElementById('buscadorModal'));
+                    modal.show();
+                });
+        }
+        function buscarRubroFamilia() {
+            tipoBusqueda = 'Rubros/Familias';
+            document.getElementById('buscadorTitulo').textContent = 'Rubros/Familias';
+            fetch('/RubrosFamilias/GetData')
+                .then(response => response.json())
+                .then(data => {
+                    datosBusqueda = data;
+                    mostrarDatosBusqueda(data);
+                    const modal = new bootstrap.Modal(document.getElementById('buscadorModal'));
+                    modal.show();
+                });
+        }
+        function buscarTipo() {
+            tipoBusqueda = 'Tipos';
+            document.getElementById('buscadorTitulo').textContent = 'Tipos';
+            fetch('/Tipos/GetData')
+                .then(response => response.json())
+                .then(data => {
+                    datosBusqueda = data;
+                    mostrarDatosBusqueda(data);
+                    const modal = new bootstrap.Modal(document.getElementById('buscadorModal'));
+                    modal.show();
+                });
+        }
+        function buscarProveedores() {
+            tipoBusqueda = 'Proveedores';
+            document.getElementById('buscadorTitulo').textContent = 'Proveedores';
+            fetch('/Proveedores/GetData')
+                .then(response => response.json())
+                .then(data => {
+                    datosBusqueda = data;
+                    mostrarDatosBusqueda(data);
+                    const modal = new bootstrap.Modal(document.getElementById('buscadorModal'));
+                    modal.show();
+                });
+        }
+        function mostrarDatosBusqueda(data) {
+            const tbody = document.getElementById('buscadorTbody');
+            tbody.innerHTML = '';
+            data.forEach(item => {
+                const nombre = tipoBusqueda === 'Marcas' ? item.descripcion : item.nombre;
+                const descripcion = tipoBusqueda === 'Marcas' ? '' : (item.descripcion || '');
+                tbody.innerHTML += `
+                    <tr>
+                        <td>${item.id}</td>
+                        <td>${nombre}</td>
+                        <td>${descripcion}</td>
+                        <td>
+                            <span class="badge ${item.activo ? 'bg-success' : 'bg-danger'}">
+                                ${item.activo ? 'Activo' : 'Inactivo'}
+                            </span>
+                        </td>
+                        <td>
+                            <button type="button" class="btn btn-sm btn-primary" onclick="seleccionarItem(${item.id}, '${nombre}')">
+                                <i class="fas fa-check"></i> Seleccionar
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            });
+        }
+        function filtrarBusqueda() {
+            const filtro = document.getElementById('buscadorInput').value.toLowerCase();
+            const datosFiltrados = datosBusqueda.filter(item => {
+                const nombre = tipoBusqueda === 'Marcas' ? item.descripcion : item.nombre;
+                const descripcion = tipoBusqueda === 'Marcas' ? '' : (item.descripcion || '');
+                return nombre.toLowerCase().includes(filtro) || descripcion.toLowerCase().includes(filtro);
+            });
+            mostrarDatosBusqueda(datosFiltrados);
+        }
+        function seleccionarItem(id, nombre) {
+            // Determinar qué select actualizar basado en el tipo de búsqueda
+            let selectId = '';
+            switch(tipoBusqueda) {
+                case 'Clasificaciones':
+                    selectId = 'ClasificacionId';
+                    break;
+                case 'Marcas':
+                    selectId = 'MarcaId';
+                    break;
+                case 'Rubros/Familias':
+                    selectId = 'RubroFamiliaId';
+                    break;
+                case 'Tipos':
+                    selectId = 'TipoId';
+                    break;
+            }
+
+            if (selectId) {
+                const select = document.getElementById(selectId);
+                if (select) {
+                    // Verificar si la opción ya existe
+                    let option = select.querySelector(`option[value="${id}"]`);
+                    if (!option) {
+                        option = new Option(nombre, id);
+                        select.add(option);
+                    }
+                    select.value = id;
+                    
+                    // Disparar evento change para que se actualice la visualización
+                    const event = new Event('change', { bubbles: true });
+                    select.dispatchEvent(event);
+                }
+            }
+
+            // Cerrar el modal
+            bootstrap.Modal.getInstance(document.getElementById('buscadorModal')).hide();
+        }
+        function confirmarEliminacionClasificacion() {
+            const id = document.getElementById('deleteClasificacionId').value;
+            fetch(`/Clasificaciones/Delete/${id}`, {
+                method: 'POST',
+                headers: {
+                    'RequestVerificationToken': document.querySelector('input[name="__RequestVerificationToken"]').value
+                }
+            })
+            .then(response => {
+                if (response.ok) {
+                    bootstrap.Modal.getInstance(document.getElementById('deleteClasificacionModal')).hide();
+                    abrirModalClasificacion(); // Recargar datos
+                }
+            });
+        }
+        function confirmarEliminacionMarca() {
+            const id = document.getElementById('deleteMarcaId').value;
+            fetch(`/Marcas/Delete/${id}`, {
+                method: 'POST',
+                headers: {
+                    'RequestVerificationToken': document.querySelector('input[name="__RequestVerificationToken"]').value
+                }
+            })
+            .then(response => {
+                if (response.ok) {
+                    bootstrap.Modal.getInstance(document.getElementById('deleteMarcaModal')).hide();
+                    abrirModalMarca(); // Recargar datos
+                }
+            });
+        }
+        function confirmarEliminacionRubroFamilia() {
+            const id = document.getElementById('deleteRubroFamiliaId').value;
+            fetch(`/RubrosFamilias/Delete/${id}`, {
+                method: 'POST',
+                headers: {
+                    'RequestVerificationToken': document.querySelector('input[name="__RequestVerificationToken"]').value
+                }
+            })
+            .then(response => {
+                if (response.ok) {
+                    bootstrap.Modal.getInstance(document.getElementById('deleteRubroFamiliaModal')).hide();
+                    abrirModalRubroFamilia(); // Recargar datos
+                }
+            });
+        }
+        function abrirModalTipo() {
+            fetch('/Tipos/GetData')
+                .then(response => response.json())
+                .then(data => {
+                    const tbody = document.querySelector('#tipoModal tbody');
+                    tbody.innerHTML = '';
+                    data.forEach(item => {
+                        tbody.innerHTML += `
+                            <tr>
+                                <td>${item.id}</td>
+                                <td>${item.nombre}</td>
+                                <td>${item.descripcion || ''}</td>
+                                <td>
+                                    <span class="badge ${item.activo ? 'bg-success' : 'bg-danger'}">
+                                        ${item.activo ? 'Activo' : 'Inactivo'}
+                                    </span>
+                                </td>
+                                <td>
+                                    <div class="btn-group">
+                                        <button type="button" class="btn btn-sm btn-success" onclick="seleccionarTipo(${item.id}, '${item.nombre}')">
+                                            <i class="fas fa-check"></i> Seleccionar
+                                        </button>
+                                        <button type="button" class="btn btn-sm btn-outline-primary" onclick="editarTipoModal(${item.id}, '${item.nombre}', '${item.descripcion || ''}', ${item.activo})">
+                                            <i class="fas fa-edit"></i>
+                                        </button>
+                                        <button type="button" class="btn btn-sm btn-outline-danger" onclick="eliminarTipoModal(${item.id}, '${item.nombre}')">
+                                            <i class="fas fa-trash"></i>
+                                        </button>
+                                    </div>
+                                </td>
+                            </tr>
+                        `;
+                    });
+                });
+            
+            const modal = new bootstrap.Modal(document.getElementById('tipoModal'));
+            modal.show();
+        }
+        function editarTipoModal(id, nombre, descripcion, activo) {
+            document.getElementById('editTipoId').value = id;
+            document.getElementById('editTipoNombre').value = nombre;
+            document.getElementById('editTipoDescripcion').value = descripcion;
+            document.getElementById('editTipoActivo').checked = activo;
+            
+            const editModal = new bootstrap.Modal(document.getElementById('editTipoModal'));
+            editModal.show();
+        }
+        function eliminarTipoModal(id, nombre) {
+            document.getElementById('deleteTipoId').value = id;
+            document.getElementById('deleteTipoNombre').textContent = nombre;
+            
+            const deleteModal = new bootstrap.Modal(document.getElementById('deleteTipoModal'));
+            deleteModal.show();
+        }
+        function abrirModalProveedores() {
+            fetch('/Proveedores/GetData')
+                .then(response => response.json())
+                .then(data => {
+                    // Guardar datos para búsqueda
+                    window.proveedoresData = data;
+                    
+                    const tbody = document.querySelector('#proveedoresModal tbody');
+                    tbody.innerHTML = '';
+                    data.forEach(item => {
+                        tbody.innerHTML += `
+                            <tr>
+                                <td>${item.id}</td>
+                                <td>${item.nombre}</td>
+                                <td>${item.descripcion || ''}</td>
+                                <td>${item.codigo || ''}</td>
+                                <td>
+                                    <span class="badge ${item.activo ? 'bg-success' : 'bg-danger'}">
+                                        ${item.activo ? 'Activo' : 'Inactivo'}
+                                    </span>
+                                </td>
+                                <td>
+                                    <div class="btn-group">
+                                        <button type="button" class="btn btn-sm btn-success" onclick="seleccionarProveedor(${item.id}, '${item.nombre.replace(/'/g, "\\'")}')">
+                                            <i class="fas fa-check"></i> Seleccionar
+                                        </button>
+                                        <button type="button" class="btn btn-sm btn-outline-primary" onclick="editarProveedorModal(${item.id}, '${item.nombre.replace(/'/g, "\\'")}', '${(item.descripcion || '').replace(/'/g, "\\'")}', '${(item.codigo || '').replace(/'/g, "\\'")}', ${item.activo})">
+                                            <i class="fas fa-edit"></i>
+                                        </button>
+                                        <button type="button" class="btn btn-sm btn-outline-danger" onclick="eliminarProveedorModal(${item.id}, '${item.nombre.replace(/'/g, "\\'")}')">
+                                            <i class="fas fa-trash"></i>
+                                        </button>
+                                    </div>
+                                </td>
+                            </tr>
+                        `;
+                    });
+                });
+            
+            const modal = new bootstrap.Modal(document.getElementById('proveedoresModal'));
+            modal.show();
+        }
+        function seleccionarProveedor(id, nombre) {
+            console.log('=== SELECCIONAR PROVEEDOR ===');
+            console.log('ID recibido:', id, 'Tipo:', typeof id);
+            console.log('Nombre recibido:', nombre, 'Tipo:', typeof nombre);
+            console.log('proveedoresSeleccionados antes:', proveedoresSeleccionados);
+            console.log('proveedoresFijos antes:', proveedoresFijos);
+            
+            // Si es el primer proveedor, establecer como proveedor principal
+            if (proveedoresSeleccionados.length === 0) {
+                proveedoresSeleccionados = [id];
+                console.log('Primer proveedor seleccionado:', id);
+            } else {
+                // Si ya existe, no agregarlo
+                if (!proveedoresSeleccionados.includes(id)) {
+                    proveedoresSeleccionados.push(id);
+                    console.log('Proveedor adicional agregado:', id);
+                } else {
+                    console.log('Proveedor ya existe en la lista:', id);
+                }
+            }
+            
+            // Agregar a proveedoresFijos si no existe
+            const proveedor = window.proveedoresData.find(p => p.id === id);
+            console.log('Proveedor encontrado en datos:', proveedor);
+            if (proveedor && !proveedoresFijos.find(p => p.id === id)) {
+                proveedoresFijos.push({
+                    id: proveedor.id,
+                    nombre: proveedor.nombre,
+                    codigo: proveedor.codigo || '',
+                    precioCosto: 0,
+                    porcentajeCostos: 0,
+                    costoReal: 0
+                });
+                console.log('Proveedor agregado a proveedoresFijos:', proveedor.nombre, 'con código:', proveedor.codigo);
+            }
+            
+            console.log('proveedoresSeleccionados después:', proveedoresSeleccionados);
+            console.log('proveedoresFijos después:', proveedoresFijos);
+            
+            // Renderizar proveedores
+            console.log('Llamando a renderProveedores...');
+            renderProveedores();
+            console.log('Proveedores renderizados. Lista actual:', proveedoresSeleccionados);
+            
+            bootstrap.Modal.getInstance(document.getElementById('proveedoresModal')).hide();
+            console.log('Modal cerrado');
+        }
+        function editarProveedorModal(id, nombre, descripcion, codigo, activo) {
+            document.getElementById('editProveedorId').value = id;
+            document.getElementById('editProveedorNombre').value = nombre;
+            document.getElementById('editProveedorDescripcion').value = descripcion;
+            document.getElementById('editProveedorCodigo').value = codigo || '';
+            document.getElementById('editProveedorActivo').checked = activo;
+            
+            const editModal = new bootstrap.Modal(document.getElementById('editProveedorModal'));
+            editModal.show();
+        }
+        function eliminarProveedorModal(id, nombre) {
+            document.getElementById('deleteProveedorId').value = id;
+            document.getElementById('deleteProveedorNombre').textContent = nombre;
+            
+            const deleteModal = new bootstrap.Modal(document.getElementById('deleteProveedorModal'));
+            deleteModal.show();
+        }
+        function confirmarEliminacionProveedor() {
+            const id = document.getElementById('deleteProveedorId').value;
+            fetch(`/Proveedores/Delete/${id}`, {
+                method: 'POST',
+                headers: {
+                    'RequestVerificationToken': document.querySelector('input[name="__RequestVerificationToken"]').value
+                }
+            })
+            .then(response => {
+                if (response.ok) {
+                    bootstrap.Modal.getInstance(document.getElementById('deleteProveedorModal')).hide();
+                    abrirModalProveedores(); // Recargar datos
+                }
+            });
+        }
+        function confirmarEliminacionTipo() {
+            const id = document.getElementById('deleteTipoId').value;
+            fetch(`/Tipos/Delete/${id}`, {
+                method: 'POST',
+                headers: {
+                    'RequestVerificationToken': document.querySelector('input[name="__RequestVerificationToken"]').value
+                }
+            })
+            .then(response => {
+                if (response.ok) {
+                    bootstrap.Modal.getInstance(document.getElementById('deleteTipoModal')).hide();
+                    abrirModalTipo(); // Recargar datos
+                }
+            });
+        }
+
+        // Event listeners para formularios de proveedores
+        document.addEventListener('DOMContentLoaded', function() {
+            // Formulario crear proveedor
+            const createProveedorForm = document.getElementById('createProveedorForm');
+            if (createProveedorForm) {
+                console.log('Formulario crear proveedor encontrado');
+                createProveedorForm.addEventListener('submit', function(e) {
+                    e.preventDefault();
+                    console.log('=== CREAR PROVEEDOR ===');
+                    
+                    const formData = new FormData(this);
+                    const data = {
+                        nombre: formData.get('nombre'),
+                        descripcion: formData.get('descripcion'),
+                        codigo: formData.get('codigo'),
+                        activo: formData.get('activo') === 'on'
+                    };
+                    console.log('Datos a enviar:', data);
+                    console.log('Token:', this.querySelector('input[name="__RequestVerificationToken"]').value);
+
+                    fetch('/Proveedores/Create', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'RequestVerificationToken': this.querySelector('input[name="__RequestVerificationToken"]').value
+                        },
+                        body: JSON.stringify(data)
+                    })
+                    .then(response => {
+                        console.log('Respuesta del servidor:', response);
+                        console.log('Status:', response.status);
+                        return response.json();
+                    })
+                    .then(result => {
+                        console.log('Resultado JSON:', result);
+                        if (result.success) {
+                            console.log('Proveedor creado exitosamente');
+                            bootstrap.Modal.getInstance(document.getElementById('createProveedorModal')).hide();
+                            // Limpiar formulario
+                            this.reset();
+                            abrirModalProveedores(); // Recargar datos
+                        } else {
+                            console.error('Error al crear proveedor:', result.errors);
+                            alert('Error al crear proveedor: ' + (result.errors ? result.errors.join(', ') : 'Error desconocido'));
+                        }
+                    })
+                    .catch(error => {
+                        console.error('Error en la petición:', error);
+                        alert('Error de conexión al crear proveedor');
+                    });
+                });
+            } else {
+                console.log('Formulario crear proveedor NO encontrado');
+            }
+
+            // Formulario editar proveedor
+            const editProveedorForm = document.getElementById('editProveedorForm');
+            if (editProveedorForm) {
+                editProveedorForm.addEventListener('submit', function(e) {
+                    e.preventDefault();
+                    const formData = new FormData(this);
+                    const data = {
+                        id: parseInt(formData.get('id')),
+                        nombre: formData.get('nombre'),
+                        descripcion: formData.get('descripcion'),
+                        codigo: formData.get('codigo'),
+                        activo: formData.get('activo') === 'on'
+                    };
+
+                    fetch(`/Proveedores/Edit/${data.id}`, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'RequestVerificationToken': this.querySelector('input[name="__RequestVerificationToken"]').value
+                        },
+                        body: JSON.stringify(data)
+                    })
+                    .then(response => {
+                        if (response.ok) {
+                            bootstrap.Modal.getInstance(document.getElementById('editProveedorModal')).hide();
+                            abrirModalProveedores(); // Recargar datos
+                        }
+                    });
+                });
+            }
+
+            // Formulario crear clasificación
+            const createClasificacionForm = document.getElementById('createClasificacionForm');
+            if (createClasificacionForm) {
+                createClasificacionForm.addEventListener('submit', function(e) {
+                    e.preventDefault();
+                    const formData = new FormData(this);
+                    const data = {
+                        nombre: formData.get('nombre'),
+                        descripcion: formData.get('descripcion'),
+                        activo: formData.get('activo') === 'on'
+                    };
+
+                    fetch('/Clasificaciones/Create', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'RequestVerificationToken': document.querySelector('input[name="__RequestVerificationToken"]').value
+                        },
+                        body: JSON.stringify(data)
+                    })
+                    .then(response => {
+                        if (response.ok) {
+                            bootstrap.Modal.getInstance(document.getElementById('createClasificacionModal')).hide();
+                            abrirModalClasificacion(); // Recargar datos
+                            cargarOpcionesSelects(); // Recargar selects
+                        }
+                    });
+                });
+            }
+
+            // Formulario editar clasificación
+            const editClasificacionForm = document.getElementById('editClasificacionForm');
+            if (editClasificacionForm) {
+                editClasificacionForm.addEventListener('submit', function(e) {
+                    e.preventDefault();
+                    const formData = new FormData(this);
+                    const data = {
+                        id: parseInt(formData.get('id')),
+                        nombre: formData.get('nombre'),
+                        descripcion: formData.get('descripcion'),
+                        activo: formData.get('activo') === 'on'
+                    };
+
+                    fetch(`/Clasificaciones/Edit/${data.id}`, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'RequestVerificationToken': document.querySelector('input[name="__RequestVerificationToken"]').value
+                        },
+                        body: JSON.stringify(data)
+                    })
+                    .then(response => {
+                        if (response.ok) {
+                            bootstrap.Modal.getInstance(document.getElementById('editClasificacionModal')).hide();
+                            abrirModalClasificacion(); // Recargar datos
+                            cargarOpcionesSelects(); // Recargar selects
+                        }
+                    });
+                });
+            }
+
+            // Formulario crear marca
+            const createMarcaForm = document.getElementById('createMarcaForm');
+            if (createMarcaForm) {
+                createMarcaForm.addEventListener('submit', function(e) {
+                    e.preventDefault();
+                    const formData = new FormData(this);
+                    const data = {
+                        descripcion: formData.get('descripcion'),
+                        activo: formData.get('activo') === 'on'
+                    };
+
+                    fetch('/Marcas/Create', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'RequestVerificationToken': document.querySelector('input[name="__RequestVerificationToken"]').value
+                        },
+                        body: JSON.stringify(data)
+                    })
+                    .then(response => {
+                        if (response.ok) {
+                            bootstrap.Modal.getInstance(document.getElementById('createMarcaModal')).hide();
+                            abrirModalMarca(); // Recargar datos
+                            cargarOpcionesSelects(); // Recargar selects
+                        }
+                    });
+                });
+            }
+
+            // Formulario editar marca
+            const editMarcaForm = document.getElementById('editMarcaForm');
+            if (editMarcaForm) {
+                editMarcaForm.addEventListener('submit', function(e) {
+                    e.preventDefault();
+                    const formData = new FormData(this);
+                    const data = {
+                        id: parseInt(formData.get('id')),
+                        descripcion: formData.get('descripcion'),
+                        activo: formData.get('activo') === 'on'
+                    };
+
+                    fetch(`/Marcas/Edit/${data.id}`, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'RequestVerificationToken': document.querySelector('input[name="__RequestVerificationToken"]').value
+                        },
+                        body: JSON.stringify(data)
+                    })
+                    .then(response => {
+                        if (response.ok) {
+                            bootstrap.Modal.getInstance(document.getElementById('editMarcaModal')).hide();
+                            abrirModalMarca(); // Recargar datos
+                            cargarOpcionesSelects(); // Recargar selects
+                        }
+                    });
+                });
+            }
+
+            // Formulario crear rubro/familia
+            const createRubroFamiliaForm = document.getElementById('createRubroFamiliaForm');
+            if (createRubroFamiliaForm) {
+                createRubroFamiliaForm.addEventListener('submit', function(e) {
+                    e.preventDefault();
+                    const formData = new FormData(this);
+                    const data = {
+                        nombre: formData.get('nombre'),
+                        descripcion: formData.get('descripcion'),
+                        activo: formData.get('activo') === 'on'
+                    };
+
+                    fetch('/RubrosFamilias/Create', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'RequestVerificationToken': document.querySelector('input[name="__RequestVerificationToken"]').value
+                        },
+                        body: JSON.stringify(data)
+                    })
+                    .then(response => {
+                        if (response.ok) {
+                            bootstrap.Modal.getInstance(document.getElementById('createRubroFamiliaModal')).hide();
+                            abrirModalRubroFamilia(); // Recargar datos
+                            cargarOpcionesSelects(); // Recargar selects
+                        }
+                    });
+                });
+            }
+
+            // Formulario editar rubro/familia
+            const editRubroFamiliaForm = document.getElementById('editRubroFamiliaForm');
+            if (editRubroFamiliaForm) {
+                editRubroFamiliaForm.addEventListener('submit', function(e) {
+                    e.preventDefault();
+                    const formData = new FormData(this);
+                    const data = {
+                        id: parseInt(formData.get('id')),
+                        nombre: formData.get('nombre'),
+                        descripcion: formData.get('descripcion'),
+                        activo: formData.get('activo') === 'on'
+                    };
+
+                    fetch(`/RubrosFamilias/Edit/${data.id}`, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'RequestVerificationToken': document.querySelector('input[name="__RequestVerificationToken"]').value
+                        },
+                        body: JSON.stringify(data)
+                    })
+                    .then(response => {
+                        if (response.ok) {
+                            bootstrap.Modal.getInstance(document.getElementById('editRubroFamiliaModal')).hide();
+                            abrirModalRubroFamilia(); // Recargar datos
+                            cargarOpcionesSelects(); // Recargar selects
+                        }
+                    });
+                });
+            }
+
+            // Formulario crear tipo
+            const createTipoForm = document.getElementById('createTipoForm');
+            if (createTipoForm) {
+                createTipoForm.addEventListener('submit', function(e) {
+                    e.preventDefault();
+                    const formData = new FormData(this);
+                    const data = {
+                        nombre: formData.get('nombre'),
+                        descripcion: formData.get('descripcion'),
+                        activo: formData.get('activo') === 'on'
+                    };
+
+                    fetch('/Tipos/Create', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'RequestVerificationToken': document.querySelector('input[name="__RequestVerificationToken"]').value
+                        },
+                        body: JSON.stringify(data)
+                    })
+                    .then(response => {
+                        if (response.ok) {
+                            bootstrap.Modal.getInstance(document.getElementById('createTipoModal')).hide();
+                            abrirModalTipo(); // Recargar datos
+                            cargarOpcionesSelects(); // Recargar selects
+                        }
+                    });
+                });
+            }
+
+            // Formulario editar tipo
+            const editTipoForm = document.getElementById('editTipoForm');
+            if (editTipoForm) {
+                editTipoForm.addEventListener('submit', function(e) {
+                    e.preventDefault();
+                    const formData = new FormData(this);
+                    const data = {
+                        id: parseInt(formData.get('id')),
+                        nombre: formData.get('nombre'),
+                        descripcion: formData.get('descripcion'),
+                        activo: formData.get('activo') === 'on'
+                    };
+
+                    fetch(`/Tipos/Edit/${data.id}`, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'RequestVerificationToken': document.querySelector('input[name="__RequestVerificationToken"]').value
+                        },
+                        body: JSON.stringify(data)
+                    })
+                    .then(response => {
+                        if (response.ok) {
+                            bootstrap.Modal.getInstance(document.getElementById('editTipoModal')).hide();
+                            abrirModalTipo(); // Recargar datos
+                            cargarOpcionesSelects(); // Recargar selects
+                        }
+                    });
+                });
+            }
+        });
+
+        // Función para filtrar proveedores en el modal
+        function filtrarProveedor() {
+            const filtro = document.getElementById('buscarProveedor').value.toLowerCase();
+            if (window.proveedoresData) {
+                const datosFiltrados = window.proveedoresData.filter(item => 
+                    item.nombre.toLowerCase().includes(filtro) || 
+                    (item.descripcion && item.descripcion.toLowerCase().includes(filtro)) ||
+                    (item.codigo && item.codigo.toLowerCase().includes(filtro))
+                );
+                
+                const tbody = document.querySelector('#proveedoresModal tbody');
+                tbody.innerHTML = '';
+                datosFiltrados.forEach(item => {
+                    tbody.innerHTML += `
+                        <tr>
+                            <td>${item.id}</td>
+                            <td>${item.nombre}</td>
+                            <td>${item.descripcion || ''}</td>
+                            <td>${item.codigo || ''}</td>
+                            <td>
+                                <span class="badge ${item.activo ? 'bg-success' : 'bg-danger'}">
+                                    ${item.activo ? 'Activo' : 'Inactivo'}
+                                </span>
+                            </td>
+                            <td>
+                                <div class="btn-group">
+                                    <button type="button" class="btn btn-sm btn-success" onclick="seleccionarProveedor(${item.id}, '${item.nombre.replace(/'/g, "\\'")}')">
+                                        <i class="fas fa-check"></i> Seleccionar
+                                    </button>
+                                    <button type="button" class="btn btn-sm btn-outline-primary" onclick="editarProveedorModal(${item.id}, '${item.nombre.replace(/'/g, "\\'")}', '${(item.descripcion || '').replace(/'/g, "\\'")}', '${(item.codigo || '').replace(/'/g, "\\'")}', ${item.activo})">
+                                        <i class="fas fa-edit"></i>
+                                    </button>
+                                    <button type="button" class="btn btn-sm btn-outline-danger" onclick="eliminarProveedorModal(${item.id}, '${item.nombre.replace(/'/g, "\\'")}')">
+                                        <i class="fas fa-trash"></i>
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+                    `;
+                });
+            }
+        }
+
+        // Función para cargar las opciones de los selects
+        function cargarOpcionesSelects() {
+            // Cargar Clasificaciones
+            fetch('/Clasificaciones/GetData')
+                .then(response => response.json())
+                .then(data => {
+                    const select = document.getElementById('ClasificacionId');
+                    select.innerHTML = '<option value="">Seleccione una clasificación</option>';
+                    data.forEach(item => {
+                        const option = new Option(item.nombre, item.id);
+                        select.add(option);
+                    });
+                });
+
+            // Cargar Marcas
+            fetch('/Marcas/GetData')
+                .then(response => response.json())
+                .then(data => {
+                    const select = document.getElementById('MarcaId');
+                    select.innerHTML = '<option value="">Seleccione una marca</option>';
+                    data.forEach(item => {
+                        const option = new Option(item.descripcion, item.id);
+                        select.add(option);
+                    });
+                });
+
+            // Cargar Rubros/Familias
+            fetch('/RubrosFamilias/GetData')
+                .then(response => response.json())
+                .then(data => {
+                    const select = document.getElementById('RubroFamiliaId');
+                    select.innerHTML = '<option value="">Seleccione un rubro/familia</option>';
+                    data.forEach(item => {
+                        const option = new Option(item.nombre, item.id);
+                        select.add(option);
+                    });
+                });
+
+            // Cargar Tipos
+            fetch('/Tipos/GetData')
+                .then(response => response.json())
+                .then(data => {
+                    const select = document.getElementById('TipoId');
+                    select.innerHTML = '<option value="">Seleccione un tipo</option>';
+                    data.forEach(item => {
+                        const option = new Option(item.nombre, item.id);
+                        select.add(option);
+                    });
+                });
+        }
+
+        window.addEventListener('DOMContentLoaded', function() {
+            // Cargar opciones de los selects
+            cargarOpcionesSelects();
+            
+            renderPresentaciones();
+            renderProveedores();
+            calcularCostoReal();
+            document.querySelector('select[name="Impuestos"]').value = "21";
+            document.getElementById('productoForm').addEventListener('submit', function(e) {
+                // Elimino cualquier clase is-invalid de todos los campos antes de validar
+                document.querySelectorAll('.form-control, textarea, select').forEach(ctrl => {
+                    if (ctrl.id !== 'DescripcionLarga') ctrl.classList.remove('is-invalid');
+                });
+                // Validación personalizada: Descripción Larga obligatoria
+                const descLarga = document.getElementById('DescripcionLarga');
+                if (!descLarga.value.trim()) {
+                    e.preventDefault();
+                    descLarga.classList.add('is-invalid');
+                    descLarga.focus();
+                    descLarga.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    return false;
+                } else {
+                    descLarga.classList.remove('is-invalid');
+                }
+                // Refuerzo: elimino cualquier is-invalid de los demás campos por si el navegador la agrega
+                setTimeout(() => {
+                    document.querySelectorAll('.form-control, textarea, select').forEach(ctrl => {
+                        if (ctrl.id !== 'DescripcionLarga') ctrl.classList.remove('is-invalid');
+                    });
+                }, 10);
+            });
+        });
+    </script>
+} 

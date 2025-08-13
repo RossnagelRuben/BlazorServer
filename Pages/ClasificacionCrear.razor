@@ -1,0 +1,73 @@
+@page "/clasificaciones/crear"
+@using TIENDA.Models
+@using TIENDA.Services
+@inject IClasificacionService ClasificacionService
+@inject NavigationManager NavigationManager
+@inject IJSRuntime JSRuntime
+
+<PageTitle>Crear Clasificación</PageTitle>
+
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-12">
+            <div class="card shadow">
+                <div class="card-header bg-primary text-white">
+                    <h3 class="mb-0">Crear Nueva Clasificación</h3>
+                </div>
+                <div class="card-body">
+                    <EditForm Model="clasificacion" OnValidSubmit="GuardarClasificacion">
+                        <DataAnnotationsValidator />
+                        <ValidationSummary />
+
+                        <div class="form-group mb-3">
+                            <label class="control-label">Nombre:</label>
+                            <InputText @bind-Value="clasificacion.Nombre" class="form-control" />
+                            <ValidationMessage For="@(() => clasificacion.Nombre)" />
+                        </div>
+
+                        <div class="form-group mb-3">
+                            <label class="control-label">Descripción:</label>
+                            <InputTextArea @bind-Value="clasificacion.Descripcion" class="form-control" rows="3" />
+                        </div>
+
+                        <div class="form-check mb-3">
+                            <InputCheckbox @bind-Value="clasificacion.Activo" class="form-check-input" />
+                            <label class="form-check-label">Activo</label>
+                        </div>
+
+                        <div class="form-group text-center mt-4">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-save"></i> Guardar
+                            </button>
+                            <button type="button" class="btn btn-secondary" @onclick="Volver">
+                                <i class="fas fa-arrow-left"></i> Volver
+                            </button>
+                        </div>
+                    </EditForm>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@code {
+    private Clasificacion clasificacion = new();
+
+    private async Task GuardarClasificacion()
+    {
+        try
+        {
+            await ClasificacionService.CrearAsync(clasificacion);
+            NavigationManager.NavigateTo("/clasificaciones");
+        }
+        catch (Exception ex)
+        {
+            await JSRuntime.InvokeVoidAsync("alert", $"Error al guardar: {ex.Message}");
+        }
+    }
+
+    private void Volver()
+    {
+        NavigationManager.NavigateTo("/clasificaciones");
+    }
+}

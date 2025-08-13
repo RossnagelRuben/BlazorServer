@@ -1,0 +1,817 @@
+@page "/productos/editar/{Id:int}"
+@using TIENDA.Models
+@using TIENDA.Services
+@inject IProductoService ProductoService
+@inject IClasificacionService ClasificacionService
+@inject IMarcaService MarcaService
+@inject IRubroFamiliaService RubroFamiliaService
+@inject ITipoService TipoService
+@inject IListaPrecioService ListaPrecioService
+@inject IPresentacionService PresentacionService
+@inject IJSRuntime JSRuntime
+@inject NavigationManager NavigationManager
+
+<PageTitle>Editar Producto</PageTitle>
+
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-12">
+            <div class="card shadow">
+                <div class="card-header bg-warning text-white">
+                    <h3 class="mb-0"><i class="fas fa-edit"></i> Editar Producto</h3>
+                </div>
+                <div class="card-body">
+                    @if (producto != null)
+                    {
+                        <EditForm Model="producto" OnValidSubmit="GuardarProducto">
+                            <DataAnnotationsValidator />
+                            <ValidationSummary />
+
+                            <div class="row">
+                                <!-- Columna izquierda: propiedades generales -->
+                                <div class="col-md-6">
+                                    <!-- Descripción Larga -->
+                                    <div class="form-group mb-3">
+                                        <label for="DescripcionLarga" class="form-label">Descripción Larga:</label>
+                                        <InputTextArea id="DescripcionLarga" class="form-control" @bind-Value="producto.DescripcionLarga" rows="3" />
+                                        <ValidationMessage For="@(() => producto.DescripcionLarga)" />
+                                    </div>
+
+                                    <!-- Descripción Corta sincronizada -->
+                                    <div class="form-group mb-3">
+                                        <label for="DescripcionCorta" class="form-label">Descripción Corta:</label>
+                                        <InputText id="DescripcionCorta" class="form-control" @bind-Value="producto.DescripcionCorta" readonly />
+                                    </div>
+
+                                    <!-- Código Fábrica -->
+                                    <div class="form-group mb-3">
+                                        <label for="CodigoFabrica" class="form-label">Código Fábrica:</label>
+                                        <InputText id="CodigoFabrica" class="form-control" @bind-Value="producto.CodigoFabrica" />
+                                    </div>
+
+                                    <!-- Observaciones -->
+                                    <div class="form-group mb-3">
+                                        <label for="Observaciones" class="form-label">Observaciones:</label>
+                                        <InputTextArea id="Observaciones" class="form-control" @bind-Value="producto.Observaciones" rows="2" />
+                                    </div>
+
+                                    <!-- Impuestos -->
+                                    <div class="form-group mb-3">
+                                        <label for="Impuestos" class="form-label">Impuestos:</label>
+                                        <InputSelect id="Impuestos" class="form-control" @bind-Value="producto.Impuestos">
+                                            <option value="10.5">10.5%</option>
+                                            <option value="21">21%</option>
+                                        </InputSelect>
+                                    </div>
+
+                                    <!-- Clasificación -->
+                                    <div class="form-group mb-3">
+                                        <label for="ClasificacionId" class="form-label">Clasificación:</label>
+                                        <div class="input-group">
+                                            <InputSelect id="ClasificacionId" class="form-control" @bind-Value="producto.ClasificacionId">
+                                                <option value="">Seleccione una clasificación</option>
+                                                @foreach (var clasificacion in clasificaciones)
+                                                {
+                                                    <option value="@clasificacion.Id">@clasificacion.Nombre</option>
+                                                }
+                                            </InputSelect>
+                                            <button type="button" class="btn btn-outline-secondary" @onclick="AbrirModalClasificacion">
+                                                <i class="fas fa-search"></i>
+                                            </button>
+                                        </div>
+                                    </div>
+
+                                    <!-- Marca -->
+                                    <div class="form-group mb-3">
+                                        <label for="MarcaId" class="form-label">Marca:</label>
+                                        <div class="input-group">
+                                            <InputSelect id="MarcaId" class="form-control" @bind-Value="producto.MarcaId">
+                                                <option value="">Seleccione una marca</option>
+                                                @foreach (var marca in marcas)
+                                                {
+                                                    <option value="@marca.Id">@marca.Descripcion</option>
+                                                }
+                                            </InputSelect>
+                                            <button type="button" class="btn btn-outline-secondary" @onclick="AbrirModalMarca">
+                                                <i class="fas fa-search"></i>
+                                            </button>
+                                        </div>
+                                    </div>
+
+                                    <!-- Rubro/Familia -->
+                                    <div class="form-group mb-3">
+                                        <label for="RubroFamiliaId" class="form-label">Rubro/Familia:</label>
+                                        <div class="input-group">
+                                            <InputSelect id="RubroFamiliaId" class="form-control" @bind-Value="producto.RubroFamiliaId">
+                                                <option value="">Seleccione un rubro/familia</option>
+                                                @foreach (var rubroFamilia in rubrosFamilias)
+                                                {
+                                                    <option value="@rubroFamilia.Id">@rubroFamilia.Nombre</option>
+                                                }
+                                            </InputSelect>
+                                            <button type="button" class="btn btn-outline-secondary" @onclick="AbrirModalRubroFamilia">
+                                                <i class="fas fa-search"></i>
+                                            </button>
+                                        </div>
+                                    </div>
+
+                                    <!-- Tipo -->
+                                    <div class="form-group mb-3">
+                                        <label for="TipoId" class="form-label">Tipo:</label>
+                                        <div class="input-group">
+                                            <InputSelect id="TipoId" class="form-control" @bind-Value="producto.TipoId">
+                                                <option value="">Seleccione un tipo</option>
+                                                @foreach (var tipo in tipos)
+                                                {
+                                                    <option value="@tipo.Id">@tipo.Nombre</option>
+                                                }
+                                            </InputSelect>
+                                            <button type="button" class="btn btn-outline-secondary" @onclick="AbrirModalTipo">
+                                                <i class="fas fa-search"></i>
+                                            </button>
+                                        </div>
+                                    </div>
+
+                                    <!-- Precio de Compra -->
+                                    <div class="form-group mb-3">
+                                        <label for="PrecioCompra" class="form-label">Precio de Compra:</label>
+                                        <InputNumber id="PrecioCompra" class="form-control" @bind-Value="producto.PrecioCompra" />
+                                        <ValidationMessage For="@(() => producto.PrecioCompra)" />
+                                    </div>
+
+                                    <!-- Porcentaje de Costos -->
+                                    <div class="form-group mb-3">
+                                        <label for="PorcentajeCostos" class="form-label">Porcentaje de Costos (%):</label>
+                                        <InputNumber id="PorcentajeCostos" class="form-control" @bind-Value="producto.PorcentajeCostos" />
+                                    </div>
+
+                                    <!-- Costo Real (calculado) -->
+                                    <div class="form-group mb-3">
+                                        <label for="CostoReal" class="form-label">Costo Real:</label>
+                                        <InputNumber id="CostoReal" class="form-control" @bind-Value="producto.CostoReal" readonly />
+                                    </div>
+
+                                    <!-- Días de Vencimiento -->
+                                    <div class="form-group mb-3">
+                                        <label for="DiasVencimiento" class="form-label">Días de Vencimiento:</label>
+                                        <InputNumber id="DiasVencimiento" class="form-control" @bind-Value="producto.DiasVencimiento" />
+                                    </div>
+
+                                    <!-- Control de Stock -->
+                                    <div class="form-group mb-3">
+                                        <div class="form-check">
+                                            <InputCheckbox id="ControlaStock" class="form-check-input" @bind-Value="producto.ControlaStock" />
+                                            <label class="form-check-label" for="ControlaStock">
+                                                Controla Stock
+                                            </label>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Columna derecha: imagen y presentaciones -->
+                                <div class="col-md-6">
+                                    <!-- Imagen del Producto -->
+                                    <div class="form-group mb-4">
+                                        <label class="form-label">Imagen del Producto:</label>
+                                        <InputFile OnChange="CargarImagen" accept="image/*" class="form-control" />
+                                        @if (!string.IsNullOrEmpty(producto.ImagenBase64))
+                                        {
+                                            <div class="mt-2">
+                                                <img src="@producto.ImagenBase64" alt="Imagen del producto" class="img-thumbnail" style="max-width: 200px; max-height: 200px;" />
+                                            </div>
+                                        }
+                                    </div>
+
+                                    <!-- Presentación Bulto -->
+                                    <div class="card mb-3" style="border-left: 4px solid #ffd700; background-color: #fffef0;">
+                                        <div class="card-header" style="background-color: #ffd700; border-bottom: 1px solid #e6c700;">
+                                            <div class="d-flex justify-content-between align-items-center">
+                                                <h5 class="mb-0" style="color: #8b6914;">
+                                                    <i class="fas fa-boxes"></i> Bulto
+                                                </h5>
+                                                <button type="button" class="btn btn-sm btn-danger" @onclick="@(() => QuitarPresentacion("bulto"))" style="width: 25px; height: 25px; padding: 0; font-size: 12px;">
+                                                    <i class="fas fa-times"></i>
+                                                </button>
+                                            </div>
+                                        </div>
+                                        <div class="card-body">
+                                            <div class="row">
+                                                <div class="col-md-6">
+                                                    <div class="form-group mb-3">
+                                                        <label class="form-label">Fracciones:</label>
+                                                        <InputNumber class="form-control" @bind-Value="fraccionesBulto" min="1" />
+                                                    </div>
+                                                </div>
+                                                <div class="col-md-6">
+                                                    <div class="form-group mb-3">
+                                                        <label class="form-label">Tipo de Medida:</label>
+                                                        <InputText class="form-control" @bind-Value="medidaBulto" />
+                                                    </div>
+                                                </div>
+                                            </div>
+
+                                            <!-- Códigos de Barras para Bulto -->
+                                            <div class="form-group mb-3">
+                                                <label class="form-label">Códigos de Barras:</label>
+                                                <div class="input-group">
+                                                    <InputText class="form-control" @bind-Value="nuevoCodigoBarrasBulto" placeholder="Ingrese código de barras" />
+                                                    <button type="button" class="btn btn-outline-secondary" @onclick="@(() => AgregarCodigoBarras("bulto"))">
+                                                        <i class="fas fa-plus"></i> Agregar
+                                                    </button>
+                                                </div>
+                                                @if (codigosBarrasBulto.Any())
+                                                {
+                                                    <div class="mt-2">
+                                                        @foreach (var codigo in codigosBarrasBulto)
+                                                        {
+                                                            <span class="badge me-2 mb-1" style="background-color: #ffd700; color: #8b6914;">
+                                                                @codigo
+                                                                <button type="button" class="btn-close ms-1" style="font-size: 0.7em;" @onclick="@(() => EliminarCodigoBarras("bulto", codigo))"></button>
+                                                            </span>
+                                                        }
+                                                    </div>
+                                                }
+                                            </div>
+
+                                            <!-- Listas de Precios para Bulto -->
+                                            <div class="form-group mb-3">
+                                                <label class="form-label">Listas de Precios:</label>
+                                                @foreach (var lista in listasPreciosBulto)
+                                                {
+                                                    <div class="row mb-2">
+                                                        <div class="col-md-4">
+                                                            <strong>@lista.Nombre</strong>
+                                                        </div>
+                                                        <div class="col-md-3">
+                                                            <InputNumber class="form-control" @bind-Value="lista.PorcentajeUtilidad" placeholder="% Utilidad" />
+                                                        </div>
+                                                        <div class="col-md-3">
+                                                            <InputNumber class="form-control" @bind-Value="lista.PrecioVenta" placeholder="Precio Venta" readonly />
+                                                        </div>
+                                                        <div class="col-md-2">
+                                                            @if (!lista.EsObligatoria)
+                                                            {
+                                                                <button type="button" class="btn btn-outline-danger btn-sm" @onclick="@(() => QuitarListaPrecio("bulto", lista))">
+                                                                    <i class="fas fa-times"></i>
+                                                                </button>
+                                                            }
+                                                        </div>
+                                                    </div>
+                                                }
+                                                @if (listasDisponiblesBulto.Any())
+                                                {
+                                                    <button type="button" class="btn btn-outline-success btn-sm" @onclick="@(() => AgregarListaPrecio("bulto"))">
+                                                        <i class="fas fa-plus"></i> Agregar Lista
+                                                    </button>
+                                                }
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <!-- Presentación Unidad -->
+                                    <div class="card mb-3" style="border-left: 4px solid #87ceeb; background-color: #f0f8ff;">
+                                        <div class="card-header" style="background-color: #87ceeb; border-bottom: 1px solid #7ac0db;">
+                                            <div class="d-flex justify-content-between align-items-center">
+                                                <h5 class="mb-0" style="color: #2f4f4f;">
+                                                    <i class="fas fa-cube"></i> Unidad
+                                                </h5>
+                                                <button type="button" class="btn btn-sm btn-danger" @onclick="@(() => QuitarPresentacion("unidad"))" style="width: 25px; height: 25px; padding: 0; font-size: 12px;">
+                                                    <i class="fas fa-times"></i>
+                                                </button>
+                                            </div>
+                                        </div>
+                                        <div class="card-body">
+                                            <div class="row">
+                                                <div class="col-md-6">
+                                                    <div class="form-group mb-3">
+                                                        <label class="form-label">Fracciones:</label>
+                                                        <InputNumber class="form-control" @bind-Value="fraccionesUnidad" min="1" />
+                                                    </div>
+                                                </div>
+                                                <div class="col-md-6">
+                                                    <div class="form-group mb-3">
+                                                        <label class="form-label">Tipo de Medida:</label>
+                                                        <InputText class="form-control" @bind-Value="medidaUnidad" />
+                                                    </div>
+                                                </div>
+                                            </div>
+
+                                            <!-- Códigos de Barras para Unidad -->
+                                            <div class="form-group mb-3">
+                                                <label class="form-label">Códigos de Barras:</label>
+                                                <div class="input-group">
+                                                    <InputText class="form-control" @bind-Value="nuevoCodigoBarrasUnidad" placeholder="Ingrese código de barras" />
+                                                    <button type="button" class="btn btn-outline-secondary" @onclick="@(() => AgregarCodigoBarras("unidad"))">
+                                                        <i class="fas fa-plus"></i> Agregar
+                                                    </button>
+                                                </div>
+                                                @if (codigosBarrasUnidad.Any())
+                                                {
+                                                    <div class="mt-2">
+                                                        @foreach (var codigo in codigosBarrasUnidad)
+                                                        {
+                                                            <span class="badge me-2 mb-1" style="background-color: #87ceeb; color: #2f4f4f;">
+                                                                @codigo
+                                                                <button type="button" class="btn-close ms-1" style="font-size: 0.7em;" @onclick="@(() => EliminarCodigoBarras("unidad", codigo))"></button>
+                                                            </span>
+                                                        }
+                                                    </div>
+                                                }
+                                            </div>
+
+                                            <!-- Listas de Precios para Unidad -->
+                                            <div class="form-group mb-3">
+                                                <label class="form-label">Listas de Precios:</label>
+                                                @foreach (var lista in listasPreciosUnidad)
+                                                {
+                                                    <div class="row mb-2">
+                                                        <div class="col-md-4">
+                                                            <strong>@lista.Nombre</strong>
+                                                        </div>
+                                                        <div class="col-md-3">
+                                                            <InputNumber class="form-control" @bind-Value="lista.PorcentajeUtilidad" placeholder="% Utilidad" />
+                                                        </div>
+                                                        <div class="col-md-3">
+                                                            <InputNumber class="form-control" @bind-Value="lista.PrecioVenta" placeholder="Precio Venta" readonly />
+                                                        </div>
+                                                        <div class="col-md-2">
+                                                            @if (!lista.EsObligatoria)
+                                                            {
+                                                                <button type="button" class="btn btn-outline-danger btn-sm" @onclick="@(() => QuitarListaPrecio("unidad", lista))">
+                                                                    <i class="fas fa-times"></i>
+                                                                </button>
+                                                            }
+                                                        </div>
+                                                    </div>
+                                                }
+                                                @if (listasDisponiblesUnidad.Any())
+                                                {
+                                                    <button type="button" class="btn btn-outline-success btn-sm" @onclick="@(() => AgregarListaPrecio("unidad"))">
+                                                        <i class="fas fa-plus"></i> Agregar Lista
+                                                    </button>
+                                                }
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <!-- Botón para agregar presentaciones -->
+                                    @if (!tieneBulto || !tieneUnidad)
+                                    {
+                                        <div class="text-center mb-3">
+                                            @if (!tieneBulto)
+                                            {
+                                                <button type="button" class="btn btn-outline-warning me-2" @onclick="@(() => AgregarPresentacion("bulto"))">
+                                                    <i class="fas fa-plus"></i> Agregar Bulto
+                                                </button>
+                                            }
+                                            @if (!tieneUnidad)
+                                            {
+                                                <button type="button" class="btn btn-outline-info" @onclick="@(() => AgregarPresentacion("unidad"))">
+                                                    <i class="fas fa-plus"></i> Agregar Unidad
+                                                </button>
+                                            }
+                                        </div>
+                                    }
+                                </div>
+                            </div>
+
+                            <!-- Botones de acción -->
+                            <div class="form-group text-center mt-4">
+                                <button type="submit" class="btn btn-warning">
+                                    <i class="fas fa-save"></i> Actualizar Producto
+                                </button>
+                                <a href="/productos" class="btn btn-secondary">
+                                    <i class="fas fa-arrow-left"></i> Volver
+                                </a>
+                            </div>
+                        </EditForm>
+                    }
+                    else
+                    {
+                        <div class="text-center">
+                            <div class="spinner-border" role="status">
+                                <span class="visually-hidden">Cargando...</span>
+                            </div>
+                            <p class="mt-2">Cargando producto...</p>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@code {
+    [Parameter]
+    public int Id { get; set; }
+
+    private Producto? producto;
+    private List<Clasificacion> clasificaciones = new();
+    private List<Marca> marcas = new();
+    private List<RubroFamilia> rubrosFamilias = new();
+    private List<Tipo> tipos = new();
+    private List<ListaPrecio> listasPrecios = new();
+
+    // Variables para presentaciones
+    private bool tieneBulto = true;
+    private bool tieneUnidad = true;
+    private int fraccionesBulto = 1;
+    private int fraccionesUnidad = 1;
+    private string medidaBulto = "Unidades";
+    private string medidaUnidad = "Unidades";
+
+    // Variables para códigos de barras
+    private List<string> codigosBarrasBulto = new();
+    private List<string> codigosBarrasUnidad = new();
+    private string nuevoCodigoBarrasBulto = "";
+    private string nuevoCodigoBarrasUnidad = "";
+
+    // Variables para listas de precios
+    private List<ListaPrecioItem> listasPreciosBulto = new();
+    private List<ListaPrecioItem> listasPreciosUnidad = new();
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            await CargarDatos();
+            await CargarProducto();
+            InicializarListasPrecios();
+            CargarPresentaciones();
+        }
+        catch (Exception ex)
+        {
+            await JSRuntime.InvokeVoidAsync("alert", $"Error al inicializar: {ex.Message}");
+        }
+    }
+
+    private async Task CargarDatos()
+    {
+        try
+        {
+            clasificaciones = await ClasificacionService.ObtenerTodosAsync();
+            marcas = await MarcaService.ObtenerTodosAsync();
+            rubrosFamilias = await RubroFamiliaService.ObtenerTodosAsync();
+            tipos = await TipoService.ObtenerTodosAsync();
+            listasPrecios = await ListaPrecioService.ObtenerTodosAsync();
+        }
+        catch (Exception ex)
+        {
+            await JSRuntime.InvokeVoidAsync("alert", $"Error al cargar datos: {ex.Message}");
+        }
+    }
+
+    private async Task CargarProducto()
+    {
+        try
+        {
+            producto = await ProductoService.ObtenerPorIdAsync(Id);
+            if (producto == null)
+            {
+                await JSRuntime.InvokeVoidAsync("alert", "Producto no encontrado");
+                NavigationManager.NavigateTo("/productos");
+            }
+        }
+        catch (Exception ex)
+        {
+            await JSRuntime.InvokeVoidAsync("alert", $"Error al cargar producto: {ex.Message}");
+        }
+    }
+
+    private void CargarPresentaciones()
+    {
+        try
+        {
+            if (producto != null)
+            {
+                // Determinar qué presentaciones tiene el producto
+                tieneBulto = producto.PresentacionBultoId.HasValue;
+                tieneUnidad = producto.PresentacionUnidadId.HasValue;
+
+                // Cargar códigos de barras existentes
+                if (producto.CodigosBarras != null)
+                {
+                    codigosBarrasBulto = producto.CodigosBarras
+                        .Where(cb => cb.PresentacionId == 1)
+                        .Select(cb => cb.Codigo)
+                        .ToList();
+
+                    codigosBarrasUnidad = producto.CodigosBarras
+                        .Where(cb => cb.PresentacionId == 2)
+                        .Select(cb => cb.Codigo)
+                        .ToList();
+                }
+            }
+        }
+        catch (Exception ex)
+        {
+            JSRuntime.InvokeVoidAsync("alert", $"Error al cargar presentaciones: {ex.Message}");
+        }
+    }
+
+    private void InicializarListasPrecios()
+    {
+        try
+        {
+            // Lista General (obligatoria)
+            listasPreciosBulto.Add(new ListaPrecioItem { Id = 0, Nombre = "General", PorcentajeUtilidad = 0, EsObligatoria = true });
+            listasPreciosUnidad.Add(new ListaPrecioItem { Id = 0, Nombre = "General", PorcentajeUtilidad = 0, EsObligatoria = true });
+        }
+        catch (Exception ex)
+        {
+            JSRuntime.InvokeVoidAsync("alert", $"Error al inicializar listas de precios: {ex.Message}");
+        }
+    }
+
+    private async Task CargarImagen(InputFileChangeEventArgs e)
+    {
+        try
+        {
+            if (e.File == null)
+            {
+                await JSRuntime.InvokeVoidAsync("alert", "No se seleccionó ningún archivo.");
+                return;
+            }
+
+            var file = e.File;
+            
+            // Validar tamaño del archivo (aumentar a 5MB para mayor flexibilidad)
+            if (file.Size > 5 * 1024 * 1024) // 5MB
+            {
+                await JSRuntime.InvokeVoidAsync("alert", "La imagen es demasiado grande. Máximo 5MB.");
+                return;
+            }
+
+            // Validar tipo de archivo
+            if (!file.ContentType.StartsWith("image/"))
+            {
+                await JSRuntime.InvokeVoidAsync("alert", "Solo se permiten archivos de imagen.");
+                return;
+            }
+
+            // Convertir a base64 usando JavaScript para mayor estabilidad
+            try
+            {
+                using var stream = file.OpenReadStream(maxAllowedSize: 5 * 1024 * 1024);
+                using var ms = new MemoryStream();
+                await stream.CopyToAsync(ms);
+                var bytes = ms.ToArray();
+                
+                // Validar que realmente es una imagen válida
+                if (bytes.Length == 0)
+                {
+                    await JSRuntime.InvokeVoidAsync("alert", "El archivo está vacío o corrupto.");
+                    return;
+                }
+
+                // Convertir a base64 de forma más segura
+                var base64String = Convert.ToBase64String(bytes);
+                producto!.ImagenBase64 = $"data:{file.ContentType};base64,{base64String}";
+                
+                // Forzar actualización de la UI
+                await InvokeAsync(StateHasChanged);
+                
+                await JSRuntime.InvokeVoidAsync("console.log", "Imagen cargada exitosamente");
+            }
+            catch (Exception streamEx)
+            {
+                await JSRuntime.InvokeVoidAsync("alert", $"Error al procesar la imagen: {streamEx.Message}");
+            }
+        }
+        catch (Exception ex)
+        {
+            await JSRuntime.InvokeVoidAsync("alert", $"Error al cargar la imagen: {ex.Message}");
+        }
+    }
+
+    private void AgregarCodigoBarras(string tipo)
+    {
+        try
+        {
+            string codigo = tipo == "bulto" ? nuevoCodigoBarrasBulto : nuevoCodigoBarrasUnidad;
+            if (!string.IsNullOrWhiteSpace(codigo))
+            {
+                var lista = tipo == "bulto" ? codigosBarrasBulto : codigosBarrasUnidad;
+                if (!lista.Contains(codigo))
+                {
+                    lista.Add(codigo);
+                    if (tipo == "bulto")
+                        nuevoCodigoBarrasBulto = "";
+                    else
+                        nuevoCodigoBarrasUnidad = "";
+                }
+            }
+        }
+        catch (Exception ex)
+        {
+            JSRuntime.InvokeVoidAsync("alert", $"Error al agregar código de barras: {ex.Message}");
+        }
+    }
+
+    private void EliminarCodigoBarras(string tipo, string codigo)
+    {
+        try
+        {
+            var lista = tipo == "bulto" ? codigosBarrasBulto : codigosBarrasUnidad;
+            lista.Remove(codigo);
+        }
+        catch (Exception ex)
+        {
+            JSRuntime.InvokeVoidAsync("alert", $"Error al eliminar código de barras: {ex.Message}");
+        }
+    }
+
+    private void AgregarListaPrecio(string tipo)
+    {
+        try
+        {
+            var listasDisponibles = tipo == "bulto" ? listasDisponiblesBulto : listasDisponiblesUnidad;
+            var listasActuales = tipo == "bulto" ? listasPreciosBulto : listasPreciosUnidad;
+            
+            if (listasDisponibles.Any())
+            {
+                var lista = listasDisponibles.First();
+                listasActuales.Add(new ListaPrecioItem 
+                { 
+                    Id = lista.Id, 
+                    Nombre = lista.Nombre, 
+                    PorcentajeUtilidad = 0,
+                    EsObligatoria = false
+                });
+            }
+        }
+        catch (Exception ex)
+        {
+            JSRuntime.InvokeVoidAsync("alert", $"Error al agregar lista de precio: {ex.Message}");
+        }
+    }
+
+    private void QuitarListaPrecio(string tipo, ListaPrecioItem lista)
+    {
+        try
+        {
+            var listasActuales = tipo == "bulto" ? listasPreciosBulto : listasPreciosUnidad;
+            listasActuales.Remove(lista);
+        }
+        catch (Exception ex)
+        {
+            JSRuntime.InvokeVoidAsync("alert", $"Error al quitar lista de precio: {ex.Message}");
+        }
+    }
+
+    private void QuitarPresentacion(string tipo)
+    {
+        try
+        {
+            if (tipo == "bulto")
+            {
+                tieneBulto = false;
+                codigosBarrasBulto.Clear();
+                listasPreciosBulto.Clear();
+                InicializarListasPrecios(); // Resetear listas de precios a la general
+            }
+            else
+            {
+                tieneUnidad = false;
+                codigosBarrasUnidad.Clear();
+                listasPreciosUnidad.Clear();
+                InicializarListasPrecios(); // Resetear listas de precios a la general
+            }
+        }
+        catch (Exception ex)
+        {
+            JSRuntime.InvokeVoidAsync("alert", $"Error al quitar presentación: {ex.Message}");
+        }
+    }
+
+    private void AgregarPresentacion(string tipo)
+    {
+        try
+        {
+            if (tipo == "bulto")
+            {
+                tieneBulto = true;
+                InicializarListasPrecios(); // Resetear listas de precios a la general
+            }
+            else
+            {
+                tieneUnidad = true;
+                InicializarListasPrecios(); // Resetear listas de precios a la general
+            }
+        }
+        catch (Exception ex)
+        {
+            JSRuntime.InvokeVoidAsync("alert", $"Error al agregar presentación: {ex.Message}");
+        }
+    }
+
+    private List<ListaPrecio> listasDisponiblesBulto => 
+        listasPrecios.Where(l => !listasPreciosBulto.Any(lp => lp.Id == l.Id)).ToList();
+
+    private List<ListaPrecio> listasDisponiblesUnidad => 
+        listasPrecios.Where(l => !listasPreciosUnidad.Any(lp => lp.Id == l.Id)).ToList();
+
+    private async Task GuardarProducto()
+    {
+        try
+        {
+            if (producto == null) return;
+
+            // Sincronizar descripción corta
+            producto.DescripcionCorta = producto.DescripcionLarga.Length > 100 
+                ? producto.DescripcionLarga.Substring(0, 100) 
+                : producto.DescripcionLarga;
+
+            // Calcular costo real
+            producto.CostoReal = producto.PrecioCompra * (1 + producto.PorcentajeCostos / 100);
+
+            // Actualizar fecha de modificación
+            producto.FechaUltimaModificacion = DateTime.Now;
+
+            // Configurar presentaciones
+            if (tieneBulto)
+            {
+                producto.PresentacionBultoId = 1; // Bulto
+            }
+            else
+            {
+                producto.PresentacionBultoId = null;
+            }
+            
+            if (tieneUnidad)
+            {
+                producto.PresentacionUnidadId = 2; // Unidad
+            }
+            else
+            {
+                producto.PresentacionUnidadId = null;
+            }
+
+            // Crear códigos de barras
+            producto.CodigosBarras = new List<CodigoBarras>();
+            
+            if (tieneBulto)
+            {
+                foreach (var codigo in codigosBarrasBulto)
+                {
+                    producto.CodigosBarras.Add(new CodigoBarras
+                    {
+                        Codigo = codigo,
+                        PresentacionId = 1, // Bulto
+                        ProductoId = producto.Id
+                    });
+                }
+            }
+
+            if (tieneUnidad)
+            {
+                foreach (var codigo in codigosBarrasUnidad)
+                {
+                    producto.CodigosBarras.Add(new CodigoBarras
+                    {
+                        Codigo = codigo,
+                        PresentacionId = 2, // Unidad
+                        ProductoId = producto.Id
+                    });
+                }
+            }
+
+            await ProductoService.ActualizarAsync(producto);
+            await JSRuntime.InvokeVoidAsync("alert", "Producto actualizado exitosamente");
+            NavigationManager.NavigateTo("/productos");
+        }
+        catch (Exception ex)
+        {
+            await JSRuntime.InvokeVoidAsync("alert", $"Error al actualizar el producto: {ex.Message}");
+        }
+    }
+
+    private void AbrirModalClasificacion()
+    {
+        NavigationManager.NavigateTo("/clasificaciones");
+    }
+
+    private void AbrirModalMarca()
+    {
+        NavigationManager.NavigateTo("/marcas");
+    }
+
+    private void AbrirModalRubroFamilia()
+    {
+        NavigationManager.NavigateTo("/rubros-familias");
+    }
+
+    private void AbrirModalTipo()
+    {
+        NavigationManager.NavigateTo("/tipos");
+    }
+
+    public class ListaPrecioItem
+    {
+        public int Id { get; set; }
+        public string Nombre { get; set; } = "";
+        public decimal PorcentajeUtilidad { get; set; }
+        public decimal PrecioVenta { get; set; }
+        public bool EsObligatoria { get; set; }
+    }
+}

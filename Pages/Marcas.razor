@@ -1,0 +1,135 @@
+@page "/marcas"
+@using TIENDA.Models
+@using TIENDA.Services
+@inject IMarcaService MarcaService
+@inject NavigationManager NavigationManager
+@inject IJSRuntime JSRuntime
+
+<PageTitle>Marcas</PageTitle>
+
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1>Marcas</h1>
+        <button class="btn btn-primary" @onclick="NuevaMarca">
+            <i class="fas fa-plus"></i> Nueva Marca
+        </button>
+    </div>
+
+    <div class="card shadow">
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Descripción</th>
+                            <th>Estado</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var marca in marcas)
+                        {
+                            <tr>
+                                <td>@marca.Id</td>
+                                <td>@marca.Descripcion</td>
+                                <td>
+                                    @if (marca.Activo)
+                                    {
+                                        <span class="badge bg-success">Activo</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-danger">Inactivo</span>
+                                    }
+                                </td>
+                                <td>
+                                    <div class="btn-group">
+                                        <button class="btn btn-sm btn-outline-primary" @onclick="@(() => EditarMarca(marca.Id))">
+                                            <i class="fas fa-edit"></i>
+                                        </button>
+                                        <button class="btn btn-sm btn-outline-danger" @onclick="@(() => EliminarMarca(marca.Id))">
+                                            <i class="fas fa-trash"></i>
+                                        </button>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+@if (mostrarModalEliminar)
+{
+    <div class="modal fade show" style="display: block;" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Confirmar Eliminación</h5>
+                    <button type="button" class="btn-close" @onclick="CerrarModalEliminar"></button>
+                </div>
+                <div class="modal-body">
+                    <p>¿Está seguro que desea eliminar la marca "@(marcaAEliminar?.Descripcion ?? "Sin nombre")"?</p>
+                    <p class="text-danger">Esta acción no se puede deshacer.</p>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" @onclick="CerrarModalEliminar">Cancelar</button>
+                    <button type="button" class="btn btn-danger" @onclick="ConfirmarEliminacion">Eliminar</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="modal-backdrop fade show"></div>
+}
+
+@code {
+    private List<Marca> marcas = new();
+    private bool mostrarModalEliminar = false;
+    private Marca? marcaAEliminar;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await CargarMarcas();
+    }
+
+    private async Task CargarMarcas()
+    {
+        marcas = await MarcaService.ObtenerTodosAsync();
+        StateHasChanged();
+    }
+
+    private void NuevaMarca()
+    {
+        NavigationManager.NavigateTo("/marcas/crear");
+    }
+
+    private void EditarMarca(int id)
+    {
+        NavigationManager.NavigateTo($"/marcas/editar/{id}");
+    }
+
+    private void EliminarMarca(int id)
+    {
+        marcaAEliminar = marcas.FirstOrDefault(m => m.Id == id);
+        mostrarModalEliminar = true;
+    }
+
+    private void CerrarModalEliminar()
+    {
+        mostrarModalEliminar = false;
+        marcaAEliminar = null;
+    }
+
+    private async Task ConfirmarEliminacion()
+    {
+        if (marcaAEliminar != null)
+        {
+            await MarcaService.EliminarAsync(marcaAEliminar.Id);
+            await CargarMarcas();
+            CerrarModalEliminar();
+        }
+    }
+}
